@@ -96,6 +96,8 @@ const eslintConfig = [
       "build/**",
       "coverage/**",
       "next-env.d.ts",
+      // The Stageshow kit, vendored as it ships: linted in its own repository.
+      "src/stageshow/**",
     ],
   },
 ];

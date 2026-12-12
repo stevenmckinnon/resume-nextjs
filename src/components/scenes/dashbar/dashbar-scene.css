@@ -1,0 +1,7 @@
+/* The scene's own framing. Dashbar's site stops a feature demo at 600px so it never doubles on a one-column page;
+   here the tile or the dialog sets the width, and the Stage's own limit (twice the design size) is the only one. */
+.scene-dashbar .fd.ss-fit { max-width: none; }
+
+/* The scene rests on the drawn runway and clears it to play. Cleared at once: the line's own transition would
+   otherwise run it backwards first. */
+.scene-dashbar .in-runway[data-drawn="false"] .in-rw-used { transition: none; }

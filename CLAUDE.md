@@ -60,6 +60,10 @@ Tailwind CSS v4 with `@tailwindcss/postcss`. The `cn()` utility (clsx + tailwind
 
 `foundations.tsx` draws the page's own structure over itself: `data-foundations` on `<html>` repaints the colour tokens (the Foundations block of `globals.css`) and the overlay places marks that `survey()` reads from the DOM. Nothing in it is typed in. It is switched from the Mixer, the F key (tap to switch, hold to look), the command palette and the colophon. Opt an element in with `data-fx="type contrast size"`; headings in `main` and `footer` are always read. `data-fx-skip` keeps an image out, `data-fx-chrome` marks pinned furniture, `data-fx-column` marks the page column. Contrast is read before the repaint, since afterwards every colour has changed.
 
+### Project scenes
+
+A project with `scene` set in `DATA` plays a short demo in its tile, in place of the still. `project-scene.tsx` loads the scene's chunk when the tile nears the viewport and lays it over the poster `image`, which stays as the fallback (no JavaScript, reduced motion, and the dialog). The scenes are in `src/components/scenes/`, ported from each product's own site with their own CSS and class names, and are built on the Stageshow kit vendored unchanged in `src/stageshow/` (MIT, ignored by ESLint). They rest on a finished frame, play on hover and play once on touch. Import kit parts by file, not from the kit's index, which pulls in every part's CSS.
+
 ### Testing
 
 Vitest with jsdom, `@testing-library/react`. Tests live in `src/**/__tests__/` co-located with their component directories. Path alias `@/` maps to `src/`.

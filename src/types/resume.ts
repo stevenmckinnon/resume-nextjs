@@ -135,6 +135,12 @@ export type Project = {
   tags?: (keyof typeof iconMap)[];
   image?: string;
   /**
+   * A demo that plays in the tile, ported from the product's own site. The
+   * `image` stays as its poster: what shows before the scene loads, with
+   * reduced motion, and in the dialog.
+   */
+  scene?: "dashbar" | "bin-man" | "snag";
+  /**
    * Rendered as a live, interactive block instead of a screenshot tile, and
    * skipped by the tile grid so it doesn't appear twice. Only set this where a
    * real running demo exists — the flag decides layout, not just styling.

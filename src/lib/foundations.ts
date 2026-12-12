@@ -348,7 +348,7 @@ export const survey = (origin: { x: number; y: number }): Survey => {
   // Photographs become what a wireframe makes of them: a crossed box that
   // says what the picture is to someone who cannot see it.
   const images = [...document.querySelectorAll<HTMLImageElement>("main img")]
-    .filter((image) => !image.closest(`${OWN}, [data-fx-skip]`) && isRendered(image));
+    .filter((image) => !image.closest(`${OWN}, [data-fx-skip], [data-scene]`) && isRendered(image));
   const imageFacts = { total: images.length, described: 0, decorative: 0, missing: 0 };
   for (const image of images) {
     const alt = image.getAttribute("alt");

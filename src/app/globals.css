@@ -730,10 +730,15 @@ html {
   --image-outline: oklch(0.93 0.035 255 / 0.3);
 }
 
-/* A drawing has no photographs, only the box where one goes. */
+/* A drawing has no photographs, only the box where one goes. A scene is a
+   picture too: it goes, and the cross on its poster stands for both. */
 :root[data-foundations] main img {
   opacity: 0.14;
   filter: grayscale(1);
+}
+
+:root[data-foundations] [data-scene] {
+  display: none;
 }
 
 .fx {

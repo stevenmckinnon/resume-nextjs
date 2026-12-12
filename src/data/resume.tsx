@@ -273,6 +273,33 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       defaultExpanded: true,
       tags: ["swift", "swiftui", "claude"],
       image: "/dashbar-demo.png",
+      scene: "dashbar",
+    },
+    {
+      name: "Bin Man",
+      description:
+        "A Mac cleaner with a hermit crab in a hi-vis vest. He finds caches, old logs and stale build folders, you tick what goes, and on bin day it moves to the Trash, where it can still be put back. Signed, notarised and on Homebrew.",
+      website: "https://thebinman.app",
+      github: "https://github.com/stevenmckinnon/bin-man",
+      kind: "product",
+      platform: "macOS",
+      defaultExpanded: true,
+      tags: ["swift", "swiftui", "claude"],
+      image: "/binman-demo.png",
+      scene: "bin-man",
+    },
+    {
+      name: "Snag",
+      description:
+        "A Mac app with a snail in a site hat who inspects your app's screens. He puts a sticker on everything he would send back and writes a snag list for whoever is fixing it. Open source and on Homebrew.",
+      website: "https://thesnag.app",
+      github: "https://github.com/stevenmckinnon/snag",
+      kind: "product",
+      platform: "macOS",
+      defaultExpanded: true,
+      tags: ["swift", "swiftui", "claude"],
+      image: "/snag-demo.png",
+      scene: "snag",
     },
     {
       // Lead with what it is to the person using it. The App Store subtitle

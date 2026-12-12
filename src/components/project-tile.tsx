@@ -2,7 +2,9 @@
 
 import { projectLayoutId, useProjectDialog } from "@/components/project-dialog";
 import { ProjectLinks, ProjectPlatform } from "@/components/project-links";
+import { ProjectScene } from "@/components/project-scene";
 import { ProjectTags } from "@/components/project-tags";
+import { cn } from "@/lib/utils";
 import type { Project } from "@/types/resume";
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
@@ -48,10 +50,17 @@ export const ProjectTile = ({ project }: { project: Project }) => {
                   alt=""
                   fill
                   sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 400px"
-                  className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                  className={cn(
+                    "object-cover object-center",
+                    // A still leans in when pointed at. A scene answers by
+                    // playing, and a demo that also zooms is harder to read.
+                    !project.scene &&
+                      "transition-transform duration-500 group-hover:scale-[1.03]",
+                  )}
                 />
               </motion.div>
             )}
+            {project.scene && !isOpen && <ProjectScene scene={project.scene} />}
             <div className="image-outline pointer-events-none absolute inset-0 rounded-lg" />
           </div>
         )}

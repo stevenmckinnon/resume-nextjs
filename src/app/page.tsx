@@ -14,7 +14,10 @@ import { DATA } from "@/data/resume";
 import type { Project } from "@/types/resume";
 
 const Column = ({ children }: { children: React.ReactNode }) => (
-  <div className="@container mx-auto w-full max-w-[1440px] px-4 md:px-10">
+  <div
+    data-fx-column
+    className="@container mx-auto w-full max-w-[1440px] px-4 md:px-10"
+  >
     {children}
   </div>
 );
@@ -50,7 +53,10 @@ export default function Page() {
 
           <div className="grid grid-cols-1 gap-x-16 gap-y-12 lg:grid-cols-12">
             <Reveal className="flex flex-col gap-5 lg:col-span-6">
-              <p className="text-foreground text-2xl/snug font-semibold tracking-tight text-balance md:text-3xl/snug">
+              <p
+                data-fx="type contrast"
+                className="text-foreground text-2xl/snug font-semibold tracking-tight text-balance md:text-3xl/snug"
+              >
                 {lead}
               </p>
               {paragraphs.map((paragraph, index) => (

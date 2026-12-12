@@ -54,6 +54,8 @@ const eslintConfig = [
             "^tally$",
             "^reveal",
             "^print-cv",
+            // The Foundations overlay: marks placed by measurement.
+            "^fx(-|$)",
             "^no-scrollbar$",
             // Sonner styles itself from this class name.
             "^toaster$",

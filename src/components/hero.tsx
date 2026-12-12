@@ -57,12 +57,16 @@ export const Hero = () => {
             className="bg-primary w-1.5 shrink-0 md:w-2"
           />
           <div className="flex flex-col gap-4 md:gap-5">
-            <p className="text-xl/snug font-semibold tracking-tight text-balance md:text-[1.75rem]/snug">
+            <p
+              data-fx="type contrast"
+              className="text-xl/snug font-semibold tracking-tight text-balance md:text-[1.75rem]/snug"
+            >
               {DATA.description}
             </p>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
               <Link
                 href="#contact"
+                data-fx="size contrast"
                 className="bg-background text-foreground focus-visible:outline-primary inline-flex h-12 items-center px-6 text-base font-bold transition-[opacity,scale] duration-150 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 active:scale-[0.96] md:h-13 md:px-7 md:text-lg"
               >
                 Get in touch

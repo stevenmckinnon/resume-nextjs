@@ -1,4 +1,5 @@
 import { CopyEndpoint } from "@/components/copy-endpoint";
+import { FoundationsButton } from "@/components/foundations";
 import { Icons } from "@/components/icons";
 import { DATA } from "@/data/resume";
 import Link from "next/link";
@@ -83,6 +84,17 @@ export const Colophon = () => (
 
       <div className="flex flex-col gap-5">
         <Eyebrow>Colophon</Eyebrow>
+        {/* The colophon makes claims; this is the way to check them without
+            opening devtools. It is also the only switch a phone gets, since
+            the mixer's one and the F key both need a desk. */}
+        <p
+          data-needs-js
+          className="text-muted-foreground flex max-w-[64ch] flex-col gap-2 text-sm/relaxed text-pretty"
+        >
+          The page can draw its own foundations: landmarks, type, contrast and
+          tab order, measured from the live page and not typed in.
+          <FoundationsButton />
+        </p>
         {/* Three columns across the full width. Each entry is two short lines,
             so at one or two columns the list ran long enough to outweigh the
             MCP block above it. */}

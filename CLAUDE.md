@@ -44,16 +44,21 @@ All resume content lives in a single source of truth: **`src/data/resume.tsx`** 
 - `src/components/` — All React components
   - `ui/` — shadcn/ui primitives (Avatar, Badge, Button, Card, Form, Input, etc.)
   - `magicui/` — Custom animation/visual components (Confetti)
-  - Feature components: `hero.tsx`, `career-timeline.tsx`, `rundown.tsx`, `mixer.tsx`, `length-toggle.tsx`, `print-cv.tsx`, `reveal.tsx`, `project-feature.tsx`, `project-tile.tsx`, `skills-section.tsx`, `contact.tsx`
+  - Feature components: `hero.tsx`, `career-timeline.tsx`, `rundown.tsx`, `mixer.tsx`, `length-toggle.tsx`, `foundations.tsx`, `print-cv.tsx`, `reveal.tsx`, `project-feature.tsx`, `project-tile.tsx`, `skills-section.tsx`, `contact.tsx`
 - `src/types/resume.ts` — TypeScript types for all resume data structures plus `iconMap` for project tech icons
 - `src/lib/utils.ts` — `cn()` helper, `formatDate()`, `calculateYearsOfExperience()`, month and duration helpers
 - `src/lib/career.ts` — Turns `DATA` into the timeline's tracks and clips
-- `src/lib/preferences.ts` — Page length (full or short) and the number key shortcut setting
+- `src/lib/preferences.ts` — Page length (full or short) and the single-key shortcut setting
+- `src/lib/foundations.ts` — Measures the live page for the Foundations overlay: contrast maths (tested) and the DOM survey (landmarks, type, tab order, spacing, images)
 - `src/test/` — Vitest setup (`setup.ts`) and custom render utilities (`utils.tsx`)
 
 ### Styling
 
 Tailwind CSS v4 with `@tailwindcss/postcss`. The `cn()` utility (clsx + tailwind-merge) is used throughout for conditional class composition. Fonts: `--font-sans` (Manrope) and `--font-display` (Archivo Narrow, for the name and headings). The `short:` variant styles the short version of the page, set by `data-view="short"` on `<html>`. Print output is `print-cv.tsx`, styled in the Paper block of `globals.css`.
+
+### Foundations
+
+`foundations.tsx` draws the page's own structure over itself: `data-foundations` on `<html>` repaints the colour tokens (the Foundations block of `globals.css`) and the overlay places marks that `survey()` reads from the DOM. Nothing in it is typed in. It is switched from the Mixer, the F key (tap to switch, hold to look), the command palette and the colophon. Opt an element in with `data-fx="type contrast size"`; headings in `main` and `footer` are always read. `data-fx-skip` keeps an image out, `data-fx-chrome` marks pinned furniture, `data-fx-column` marks the page column. Contrast is read before the repaint, since afterwards every colour has changed.
 
 ### Testing
 

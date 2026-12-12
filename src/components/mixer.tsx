@@ -5,6 +5,7 @@ import {
   useShortcutLabel,
 } from "@/components/command-palette";
 import { DockingName } from "@/components/docking-name";
+import { FoundationsToggle } from "@/components/foundations";
 import { LengthToggle } from "@/components/length-toggle";
 import { useNumberKeysEnabled } from "@/lib/preferences";
 import { toggleTheme } from "@/lib/theme-transition";
@@ -103,7 +104,10 @@ export const Mixer = () => {
   }, [numberKeys]);
 
   return (
-    <header className="bg-background fixed inset-x-0 bottom-0 z-40 md:sticky md:top-0 md:bottom-auto">
+    <header
+      data-fx-chrome
+      className="bg-background fixed inset-x-0 bottom-0 z-40 md:sticky md:top-0 md:bottom-auto"
+    >
       <div className="mx-auto flex h-14 w-full max-w-[1440px] items-center gap-1 px-2 md:h-16 md:gap-6 md:px-10">
         <DockingName />
 
@@ -161,6 +165,7 @@ export const Mixer = () => {
         </nav>
 
         <LengthToggle className="hidden lg:inline-flex" />
+        <FoundationsToggle className="hidden lg:flex" />
 
         <div className="flex shrink-0 items-center gap-0.5">
           <a

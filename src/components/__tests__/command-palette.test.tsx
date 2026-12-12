@@ -93,6 +93,16 @@ describe("buildCommandGroups", () => {
     expect(light?.label).toBe("Switch to dark mode");
   });
 
+  it("labels the foundations command with what it will do", () => {
+    const find = (foundations: boolean) =>
+      buildCommandGroups({ resolvedTheme: "dark", setTheme: vi.fn(), foundations })
+        .flatMap((group) => group.items)
+        .find((entry) => entry.value === "foundations");
+
+    expect(find(false)?.label).toBe("Show the foundations");
+    expect(find(true)?.label).toBe("Hide the foundations");
+  });
+
   it("links out to every social profile shown in the navbar", () => {
     const expected = Object.values(DATA.contact.social)
       .filter((social) => social.navbar)

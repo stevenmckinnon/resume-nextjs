@@ -13,6 +13,7 @@ import { toggleTheme } from "@/lib/theme-transition";
 import { cn } from "@/lib/utils";
 import { Autocomplete } from "@base-ui/react/autocomplete";
 import { Dialog } from "@base-ui/react/dialog";
+import { setFoundations, useFoundations } from "@/components/foundations";
 import { ScrollArea } from "@base-ui/react/scroll-area";
 import {
   ActivityIcon,
@@ -28,6 +29,7 @@ import {
   MoonIcon,
   PrinterIcon,
   RowsIcon,
+  RulerIcon,
   SearchIcon,
   SparklesIcon,
   SunIcon,
@@ -156,11 +158,13 @@ export function buildCommandGroups({
   setTheme,
   pageLength = "full",
   numberKeys = true,
+  foundations = false,
 }: {
   resolvedTheme: string | undefined;
   setTheme: (theme: string) => void;
   pageLength?: PageLength;
   numberKeys?: boolean;
+  foundations?: boolean;
 }): CommandGroup[] {
   const isDark = resolvedTheme === "dark";
 
@@ -193,6 +197,16 @@ export function buildCommandGroups({
       run: () => setPageLength(pageLength === "full" ? "short" : "full"),
     },
     {
+      value: "foundations",
+      label: foundations ? "Hide the foundations" : "Show the foundations",
+      keywords:
+        "blueprint drawing inspect grid layout type contrast tab order accessibility landmarks spacing",
+      icon: RulerIcon,
+      // After the dialog has gone: it would otherwise be measured as part of
+      // the page, with the scroll locked underneath it.
+      run: () => void setTimeout(() => setFoundations(!foundations), 200),
+    },
+    {
       value: "copy-email",
       label: "Copy email address",
       keywords: "mail contact clipboard",
@@ -210,9 +224,9 @@ export function buildCommandGroups({
     {
       value: "number-keys",
       label: numberKeys
-        ? "Turn off number key shortcuts"
-        : "Turn on number key shortcuts",
-      keywords: "keyboard accessibility mixer sections",
+        ? "Turn off single-key shortcuts"
+        : "Turn on single-key shortcuts",
+      keywords: "keyboard accessibility mixer sections number keys foundations",
       icon: KeyboardIcon,
       run: () => setNumberKeysEnabled(!numberKeys),
     },
@@ -302,11 +316,18 @@ export function CommandPaletteProvider({
   const { resolvedTheme, setTheme } = useTheme();
   const pageLength = usePageLength();
   const numberKeys = useNumberKeysEnabled();
+  const foundations = useFoundations();
 
   const groups = useMemo(
     () =>
-      buildCommandGroups({ resolvedTheme, setTheme, pageLength, numberKeys }),
-    [resolvedTheme, setTheme, pageLength, numberKeys],
+      buildCommandGroups({
+        resolvedTheme,
+        setTheme,
+        pageLength,
+        numberKeys,
+        foundations,
+      }),
+    [resolvedTheme, setTheme, pageLength, numberKeys, foundations],
   );
 
   useEffect(() => {

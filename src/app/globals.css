@@ -701,6 +701,336 @@ html {
   scrollbar-width: none;
 }
 
+/* ---- Foundations ---- */
+
+/* The page as its own drawing. Every colour token is repainted here, which is
+   why contrast is read before this attribute goes on: see setFoundations. One
+   look in both themes, so the state is unmistakable whichever you came from. */
+:root[data-foundations] {
+  color-scheme: dark;
+  --background: oklch(0.285 0.075 262);
+  --foreground: oklch(0.93 0.035 255);
+  --card: oklch(0.32 0.075 262);
+  --card-foreground: oklch(0.93 0.035 255);
+  --popover: oklch(0.32 0.075 262);
+  --popover-foreground: oklch(0.93 0.035 255);
+  --primary: oklch(0.93 0.035 255);
+  --primary-foreground: oklch(0.2 0.06 262);
+  --primary-accent: oklch(0.93 0.035 255);
+  --tally: oklch(0.72 0.19 25);
+  --secondary: oklch(0.34 0.07 262);
+  --secondary-foreground: oklch(0.93 0.035 255);
+  --muted: oklch(0.34 0.07 262);
+  --muted-foreground: oklch(0.82 0.045 255);
+  --accent: oklch(0.38 0.07 262);
+  --accent-foreground: oklch(0.93 0.035 255);
+  --border: oklch(0.93 0.035 255 / 22%);
+  --input: oklch(0.93 0.035 255 / 26%);
+  --ring: oklch(0.8 0.11 245);
+  --image-outline: oklch(0.93 0.035 255 / 0.3);
+}
+
+/* A drawing has no photographs, only the box where one goes. */
+:root[data-foundations] main img {
+  opacity: 0.14;
+  filter: grayscale(1);
+}
+
+.fx {
+  --fx-ink: oklch(0.2 0.06 262);
+  --fx-chalk: oklch(0.93 0.035 255);
+  --fx-type: oklch(0.8 0.11 245);
+  --fx-contrast: oklch(0.85 0.15 155);
+  --fx-tab: oklch(0.83 0.15 75);
+  --fx-gap: oklch(0.8 0.16 350);
+  font-family: var(--font-code);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* Page marks scroll with the document; chrome marks stay with the mixer. */
+.fx-page {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fx-chrome {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+}
+
+.fx-landmark,
+.fx-image,
+.fx-tags,
+.fx-tab,
+.fx-gap,
+.fx-rule {
+  position: absolute;
+}
+
+.fx-landmark {
+  outline: 1px dashed color-mix(in oklch, var(--fx-chalk) 45%, transparent);
+  outline-offset: -1px;
+}
+
+.fx-landmark b {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 3px 5px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--fx-ink);
+  background: var(--fx-chalk);
+}
+
+.fx-landmark[data-label="bottom"] b {
+  top: auto;
+  bottom: 0;
+}
+
+.fx-landmark[data-label="above"] b {
+  translate: 0 -100%;
+}
+
+.fx-landmark[data-label="below"] b {
+  top: auto;
+  bottom: 0;
+  translate: 0 100%;
+}
+
+.fx-image {
+  display: grid;
+  place-items: start center;
+  padding-top: 12px;
+  outline: 1px solid color-mix(in oklch, var(--fx-chalk) 40%, transparent);
+  outline-offset: -1px;
+  background:
+    linear-gradient(
+      to top right,
+      transparent calc(50% - 0.5px),
+      color-mix(in oklch, var(--fx-chalk) 28%, transparent) calc(50% - 0.5px)
+        calc(50% + 0.5px),
+      transparent calc(50% + 0.5px)
+    ),
+    linear-gradient(
+      to bottom right,
+      transparent calc(50% - 0.5px),
+      color-mix(in oklch, var(--fx-chalk) 28%, transparent) calc(50% - 0.5px)
+        calc(50% + 0.5px),
+      transparent calc(50% + 0.5px)
+    );
+}
+
+.fx-image b {
+  max-width: min(90%, 44ch);
+  padding: 5px 7px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--fx-chalk);
+  background: var(--background);
+  border: 1px solid color-mix(in oklch, var(--fx-chalk) 40%, transparent);
+}
+
+/* One row above the thing it describes: what the type is, then how well it
+   reads. Above, because below is where the next line of the page starts. */
+.fx-tags {
+  display: flex;
+  gap: 2px;
+  white-space: nowrap;
+  color: var(--fx-ink);
+  translate: 0 calc(-100% - 2px);
+}
+
+.fx-tags span {
+  padding: 3px 5px;
+}
+
+.fx-tag-type {
+  background: var(--fx-type);
+}
+
+.fx-tag-contrast {
+  background: var(--fx-contrast);
+}
+
+.fx-tab {
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--fx-ink);
+  background: var(--fx-tab);
+  border-radius: 9px;
+  translate: -65% -50%;
+}
+
+.fx-gap {
+  width: 7px;
+  border: 1px solid var(--fx-gap);
+  border-right: 0;
+}
+
+.fx-gap b {
+  position: absolute;
+  top: 50%;
+  left: 11px;
+  font-weight: 600;
+  color: var(--fx-gap);
+  translate: 0 -50%;
+}
+
+.fx-rule {
+  top: 0;
+  bottom: 0;
+  border-left: 1px dashed color-mix(in oklch, var(--fx-chalk) 30%, transparent);
+}
+
+/* The title block, as on any drawing: what this sheet is and how it was made. */
+.fx-block {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 46;
+  width: 18.5rem;
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 400;
+  color: var(--fx-chalk);
+  background: var(--background);
+  border: 1px solid var(--fx-chalk);
+}
+
+.fx-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0 0 0.625rem;
+}
+
+.fx-block-head p {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.fx-block-head button {
+  display: flex;
+  align-items: center;
+  height: 2.5rem;
+  padding: 0 0.625rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.fx-block-head button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.fx-block dl > div {
+  display: grid;
+  grid-template-columns: 5.25rem 1fr;
+  gap: 0.5rem;
+  padding: 0.3125rem 0.625rem;
+  border-top: 1px solid color-mix(in oklch, var(--fx-chalk) 22%, transparent);
+}
+
+.fx-block dt {
+  color: color-mix(in oklch, var(--fx-chalk) 78%, transparent);
+}
+
+.fx-block ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  padding: 0.5rem 0.625rem;
+  border-top: 1px solid color-mix(in oklch, var(--fx-chalk) 22%, transparent);
+}
+
+.fx-block li {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.fx-block li span {
+  width: 9px;
+  height: 9px;
+}
+
+.fx-key-type {
+  background: var(--fx-type);
+}
+.fx-key-contrast {
+  background: var(--fx-contrast);
+}
+.fx-key-tab {
+  background: var(--fx-tab);
+  border-radius: 50%;
+}
+.fx-key-gap {
+  background: var(--fx-gap);
+}
+.fx-key-landmark {
+  outline: 1px dashed var(--fx-chalk);
+  outline-offset: -1px;
+}
+
+.fx-block-foot {
+  padding: 0.375rem 0.625rem 0.5rem;
+  color: color-mix(in oklch, var(--fx-chalk) 78%, transparent);
+  border-top: 1px solid color-mix(in oklch, var(--fx-chalk) 22%, transparent);
+}
+
+/* On a phone the block sits above the mixer and keeps four facts: the room is
+   the reader's. Section labels drop to the foot of their box, out of the way
+   of the heading tags that need the top. */
+@media (max-width: 767.98px) {
+  .fx-page .fx-landmark b {
+    top: auto;
+    bottom: 0;
+  }
+
+  .fx-block {
+    right: 0.5rem;
+    bottom: 5.5rem;
+    left: 0.5rem;
+    width: auto;
+  }
+
+  .fx-block dl > div:not([data-brief]) {
+    display: none;
+  }
+
+  .fx-block dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .fx-block dl > div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .fx-block ul,
+  .fx-block-foot {
+    display: none;
+  }
+}
+
 /* ---- Paper ---- */
 
 .print-cv {

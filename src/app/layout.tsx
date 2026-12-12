@@ -1,6 +1,7 @@
 import { WebMCP } from "@/components/webmcp";
 import { Colophon } from "@/components/colophon";
 import { CommandPaletteProvider } from "@/components/command-palette";
+import { Foundations } from "@/components/foundations";
 import { Mixer } from "@/components/mixer";
 import { MotionProvider } from "@/components/motion-provider";
 import { PrintCv } from "@/components/print-cv";
@@ -163,6 +164,7 @@ export default function RootLayout({
                     {children}
                   </main>
                   <Colophon />
+                  <Foundations />
                   <PrintCv />
                   <Toaster />
                 </ProjectDialogProvider>

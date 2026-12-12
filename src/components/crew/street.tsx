@@ -18,6 +18,7 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  useId,
 } from "react";
 import { currentTick, isStill, onTick } from "./clock";
 import {
@@ -281,100 +282,112 @@ export function Street({
         ? "Steve outside it with a broadcast camera on his shoulder"
         : "Steve outside it with a laptop"
   }, a snail in a site hat and a crab in a hi-vis vest.`;
+  const label = useId();
   const mode =
     "font-pixel min-h-11 cursor-pointer px-3 py-2.5 text-[13px]/none aria-pressed:bg-ink aria-pressed:text-paper";
 
   return (
-    <div
-      ref={root}
-      data-night={night || undefined}
-      className={cn(
-        "@container relative mt-3 overflow-hidden pt-[214px] sm:pt-[118px]",
-        // The sky starts under the bubble's headroom, so the bubble is always on paper.
-        night &&
-          "bg-linear-[var(--paper)_0,var(--paper)_214px,var(--night)_214px] sm:bg-linear-[var(--paper)_0,var(--paper)_118px,var(--night)_118px]",
-      )}
-    >
+    <div className="mt-3">
       <div
-        role="group"
-        aria-label="Which half of the week"
-        data-needs-js
-        className="bg-card shadow-px absolute top-2 right-3 z-4 m-[3px] flex sm:top-3.5 sm:right-6"
-      >
-        <button
-          type="button"
-          aria-pressed={scene.job === "desk"}
-          onClick={showDay}
-          className={mode}
-        >
-          Day job
-        </button>
-        <button
-          type="button"
-          aria-pressed={scene.job === "camera"}
-          onClick={showEvening}
-          className={cn(mode, "shadow-[-3px_0_0_0_var(--ink)]")}
-        >
-          Evenings
-        </button>
-      </div>
-
-      <canvas
-        ref={canvas}
-        data-pixel
-        data-street
-        width={288}
-        height={STREET_ROWS}
-        role="img"
-        aria-label={picture}
-        className="block w-full"
-      />
-
-      <button
-        ref={steveHit}
-        type="button"
-        data-needs-js
-        onClick={askSteve}
-        aria-label="Steve: what is he doing right now?"
-        className={hit}
-      />
-      <button
-        ref={snailHit}
-        type="button"
-        data-needs-js
-        onClick={askSnail}
-        aria-label="The snail from Snag"
-        className={hit}
-      />
-      <button
-        ref={crabHit}
-        type="button"
-        data-needs-js
-        onClick={askCrab}
-        aria-label="The crab from Bin Man"
-        className={hit}
-      />
-      {/* After the three of them in the document, so that Tab goes on from
-          whoever was asked to what they said. It has no place until the street
-          is drawn, and stays hidden until it has one. */}
-      <p
-        ref={bubble}
-        role="status"
-        className="bg-card shadow-lift after:bg-card invisible absolute z-3 max-w-[min(340px,calc(100%-24px))] px-3.5 py-3 text-[17px]/[1.35] font-semibold after:absolute after:-bottom-3 after:left-(--tail,40px) after:size-3 after:shadow-[3px_3px_0_0_var(--ink),-3px_0_0_0_var(--ink)] data-placed:visible"
-      >
-        {line.text}
-        {line.link && (
-          <>
-            <br />
-            <a
-              href={line.link.href}
-              className="bg-hivis font-pixel shadow-px-2 mt-1.5 inline-block px-2 py-1 text-sm/tight no-underline"
-            >
-              {line.link.label}
-            </a>
-          </>
+        ref={root}
+        data-night={night || undefined}
+        className={cn(
+          "@container relative overflow-hidden pt-[134px] sm:pt-[118px]",
+          // The sky starts under the bubble's headroom, so the bubble is always on paper.
+          night &&
+            "bg-linear-[var(--paper)_0,var(--paper)_134px,var(--night)_134px] sm:bg-linear-[var(--paper)_0,var(--paper)_118px,var(--night)_118px]",
         )}
-      </p>
+      >
+        <canvas
+          ref={canvas}
+          data-pixel
+          data-street
+          width={288}
+          height={STREET_ROWS}
+          role="img"
+          aria-label={picture}
+          className="block w-full"
+        />
+
+        <button
+          ref={steveHit}
+          type="button"
+          data-needs-js
+          onClick={askSteve}
+          aria-label="Steve: what is he doing right now?"
+          className={hit}
+        />
+        <button
+          ref={snailHit}
+          type="button"
+          data-needs-js
+          onClick={askSnail}
+          aria-label="The snail from Snag"
+          className={hit}
+        />
+        <button
+          ref={crabHit}
+          type="button"
+          data-needs-js
+          onClick={askCrab}
+          aria-label="The crab from Bin Man"
+          className={hit}
+        />
+        {/* After the three of them in the document, so that Tab goes on from
+            whoever was asked to what they said. It has no place until the street
+            is drawn, and stays hidden until it has one. */}
+        <p
+          ref={bubble}
+          role="status"
+          className="bg-card shadow-lift after:bg-card invisible absolute z-3 max-w-[min(340px,calc(100%-24px))] px-3.5 py-3 text-[17px]/[1.35] font-semibold after:absolute after:-bottom-3 after:left-(--tail,40px) after:size-3 after:shadow-[3px_3px_0_0_var(--ink),-3px_0_0_0_var(--ink)] data-placed:visible"
+        >
+          {line.text}
+          {line.link && (
+            <>
+              <br />
+              <a
+                href={line.link.href}
+                className="bg-hivis font-pixel shadow-px-2 mt-1.5 inline-block px-2 py-1 text-sm/tight no-underline"
+              >
+                {line.link.label}
+              </a>
+            </>
+          )}
+        </p>
+      </div>
+      {/* Under the street, as its caption: beside the hero's buttons it read as
+          a third one of them. In the document it follows the three characters,
+          which is the order it is met in. */}
+      <div
+        data-needs-js
+        className="mx-auto flex w-full max-w-[1160px] items-center gap-3.5 px-6 pt-4"
+      >
+        <span id={label} className="font-pixel text-[13px]/none">
+          Show me
+        </span>
+        <div
+          role="group"
+          aria-labelledby={label}
+          className="bg-card shadow-px m-[3px] flex"
+        >
+          <button
+            type="button"
+            aria-pressed={scene.job === "desk"}
+            onClick={showDay}
+            className={mode}
+          >
+            Day job
+          </button>
+          <button
+            type="button"
+            aria-pressed={scene.job === "camera"}
+            onClick={showEvening}
+            className={cn(mode, "shadow-[-3px_0_0_0_var(--ink)]")}
+          >
+            Evenings
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

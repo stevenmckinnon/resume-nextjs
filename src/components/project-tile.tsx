@@ -12,9 +12,8 @@ import Image from "next/image";
 import { useId } from "react";
 
 /**
- * A supporting project in the grid below the feature. Same parts as
- * `ProjectFeature`, one step down in scale, and no card chrome: the image is
- * the object and the spacing does the grouping.
+ * A product in the grid. No card chrome: the image is the object and the
+ * spacing does the grouping.
  *
  * The card opens a dialog; the links below it go where they say they go. That
  * split matters: making the whole card a link to the live site meant the

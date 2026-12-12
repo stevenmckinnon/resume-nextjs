@@ -235,34 +235,6 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
   ],
   projects: [
     {
-      name: "Caley",
-      description: `Invoicing app built with Next.js, Prisma, and Better Auth. Sends automated emails through Resend and tracks payments with real-time analytics.`,
-      website: "https://caley.app",
-      github: "https://github.com/stevenmckinnon/invoice-app",
-      kind: "product",
-      platform: "Web",
-      defaultExpanded: true,
-      logoUrl: "/caley-logo.svg",
-      tags: [
-        "nextjs",
-        "typescript",
-        "tailwindcss",
-        "betterauth",
-        "postgresql",
-        "vercel",
-        "shadcn",
-        "claude",
-      ],
-      image: "/caley-demo.png",
-      // Only `standfirst` is filled in. `role`, `year` and `sections` need
-      // writing rather than deriving; each block is skipped while its field is
-      // absent, so the dialog is short right now rather than padded.
-      details: {
-        standfirst:
-          "An invoicing app built on Next.js and Prisma. It issues invoices, chases them by email through Resend, and tracks what has actually been paid.",
-      },
-    },
-    {
       name: "Dashbar",
       description:
         "A Mac menu bar app that shows which Claude Code and Codex agents are working, how much of your plan is left, and which dev servers are sitting idle. Signed, notarised and on Homebrew.",
@@ -300,6 +272,34 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       tags: ["swift", "swiftui", "claude"],
       image: "/snag-demo.png",
       scene: "snag",
+    },
+    {
+      name: "Caley",
+      description: `Invoicing app built with Next.js, Prisma, and Better Auth. Sends automated emails through Resend and tracks payments with real-time analytics.`,
+      website: "https://caley.app",
+      github: "https://github.com/stevenmckinnon/invoice-app",
+      kind: "product",
+      platform: "Web",
+      defaultExpanded: true,
+      logoUrl: "/caley-logo.svg",
+      tags: [
+        "nextjs",
+        "typescript",
+        "tailwindcss",
+        "betterauth",
+        "postgresql",
+        "vercel",
+        "shadcn",
+        "claude",
+      ],
+      image: "/caley-demo.png",
+      // Only `standfirst` is filled in. `role`, `year` and `sections` need
+      // writing rather than deriving; each block is skipped while its field is
+      // absent, so the dialog is short right now rather than padded.
+      details: {
+        standfirst:
+          "An invoicing app built on Next.js and Prisma. It issues invoices, chases them by email through Resend, and tracks what has actually been paid.",
+      },
     },
     {
       // Lead with what it is to the person using it. The App Store subtitle

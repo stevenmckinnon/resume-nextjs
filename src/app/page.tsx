@@ -3,7 +3,6 @@ import { GitHubActivity } from "@/components/github-activity";
 import { Hero } from "@/components/hero";
 import { LogDumperDemo } from "@/components/log-dumper-demo";
 import { OtherJob } from "@/components/other-job";
-import { ProjectFeature } from "@/components/project-feature";
 import { ProjectIndex } from "@/components/project-index";
 import { ProjectTile } from "@/components/project-tile";
 import { Reveal } from "@/components/reveal";
@@ -24,10 +23,10 @@ const Column = ({ children }: { children: React.ReactNode }) => (
 
 export default function Page() {
   // Two tiers. Products (things people use) get image tiles; everything else
-  // is a row in a compact list. The first product is the feature.
+  // is a row in a compact list. The products run in the order DATA lists
+  // them, three to a row, so the first row is the three that play.
   const projects: Project[] = [...(DATA.projects ?? [])];
   const products = projects.filter((project) => project.kind === "product");
-  const [featuredProject, ...supportingProjects] = products;
   // Anything with a live demo gets its own block instead of a row. A line
   // describing a tool you can actually run three inches further down is the
   // weaker of the two.
@@ -163,17 +162,11 @@ export default function Page() {
             />
           </Reveal>
 
-          {/* The short version flattens the feature and the grid into one list
-              of names and sentences, with the pictures gone. */}
+          {/* The short version flattens the grid into one list of names and
+              sentences, with the pictures gone. */}
           <div className="short:grid short:grid-cols-1 short:gap-x-8 short:gap-y-6 short:md:grid-cols-2 short:lg:grid-cols-3">
-            {featuredProject && (
-              <Reveal>
-                <ProjectFeature project={featuredProject} />
-              </Reveal>
-            )}
-
-            <div className="short:contents mt-16 grid grid-cols-1 gap-12 md:mt-24 md:grid-cols-2 md:gap-x-8 md:gap-y-16 lg:grid-cols-3">
-              {supportingProjects.map((project, index) => (
+            <div className="short:contents grid grid-cols-1 gap-12 md:grid-cols-2 md:gap-x-8 md:gap-y-16 lg:grid-cols-3">
+              {products.map((project, index) => (
                 <Reveal key={project.name} order={index % 3}>
                   <ProjectTile project={project} />
                 </Reveal>

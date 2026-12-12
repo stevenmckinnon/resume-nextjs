@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
+import { MotionProvider } from "@/components/motion-provider";
 import { Reveal } from "@/components/reveal";
 import { LogDevTools, LogDumper, useLogger } from "@stevenmckinnon/log-dumper";
 import {
@@ -72,8 +73,8 @@ const AuthSection = () => {
           Auth Section (Named Logger)
         </CardTitle>
         <CardDescription>
-          Scoped logging with a named logger per module. The logs also appear
-          in the browser console.
+          Scoped logging with a named logger per module. The logs also appear in
+          the browser console.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -113,7 +114,13 @@ const AuthSection = () => {
   );
 };
 
-const FeatureBadge = ({ icon: Icon, label }: { icon: LucideIcon; label: string }) => (
+const FeatureBadge = ({
+  icon: Icon,
+  label,
+}: {
+  icon: LucideIcon;
+  label: string;
+}) => (
   <Badge variant="outline" className="gap-1.5 px-3 py-1.5">
     <Icon className="size-3.5" />
     {label}
@@ -170,8 +177,8 @@ const DemoContent = () => {
           </h1>
           <p className="text-muted-foreground mx-auto mb-6 max-w-2xl text-lg md:text-xl">
             A type-safe logging library for React. Captures user actions and
-            errors, streams them to a live DevTools panel, and exports logs
-            for debugging.
+            errors, streams them to a live DevTools panel, and exports logs for
+            debugging.
           </p>
           <div className="mb-8 flex flex-wrap items-center justify-center gap-3">
             <FeatureBadge icon={FileCode} label="TypeScript" />
@@ -279,8 +286,8 @@ const DemoContent = () => {
                 Error Boundary Integration
               </CardTitle>
               <CardDescription className="text-red-600 dark:text-red-400">
-                Catches and logs React errors and renders a fallback UI.
-                Trigger a crash to see it work.
+                Catches and logs React errors and renders a fallback UI. Trigger
+                a crash to see it work.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -315,44 +322,46 @@ const DemoContent = () => {
 
 const App = () => {
   return (
-    <LogDumper
-      maxLogs={200}
-      forwardToConsole
-      captureErrors
-      errorFallback={(error, reset) => (
-        <div className="container mx-auto max-w-4xl px-4 py-12">
-          <Card className="border-red-200 bg-red-50/50 dark:border-red-900 dark:bg-red-950/20">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-red-700 dark:text-red-300">
-                <Shield className="size-5" />
-                Application Error
-              </CardTitle>
-              <CardDescription className="text-red-600 dark:text-red-400">
-                {error.message}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground mb-6 text-sm">
-                The error boundary caught and logged this error. Full details
-                are in the DevTools panel.
-              </p>
-              <Button variant="destructive" onClick={reset}>
-                Try Again
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-      )}
-    >
-      <DemoContent />
-      <LogDevTools
-        position="bottom-right"
-        defaultVisible
-        defaultCollapsed
-        theme="light"
-        maxHeight={400}
-      />
-    </LogDumper>
+    <MotionProvider>
+      <LogDumper
+        maxLogs={200}
+        forwardToConsole
+        captureErrors
+        errorFallback={(error, reset) => (
+          <div className="container mx-auto max-w-4xl px-4 py-12">
+            <Card className="border-red-200 bg-red-50/50 dark:border-red-900 dark:bg-red-950/20">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-red-700 dark:text-red-300">
+                  <Shield className="size-5" />
+                  Application Error
+                </CardTitle>
+                <CardDescription className="text-red-600 dark:text-red-400">
+                  {error.message}
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <p className="text-muted-foreground mb-6 text-sm">
+                  The error boundary caught and logged this error. Full details
+                  are in the DevTools panel.
+                </p>
+                <Button variant="destructive" onClick={reset}>
+                  Try Again
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+      >
+        <DemoContent />
+        <LogDevTools
+          position="bottom-right"
+          defaultVisible
+          defaultCollapsed
+          theme="light"
+          maxHeight={400}
+        />
+      </LogDumper>
+    </MotionProvider>
   );
 };
 

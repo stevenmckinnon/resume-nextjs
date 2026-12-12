@@ -46,6 +46,7 @@ let clock: GlasgowNow | null = null;
 const readClock = () => (clock ??= glasgowNow(new Date()));
 const noClock = () => null;
 const never = () => () => {};
+const CAST = ["steve", "snail", "crab"] as const;
 
 const STEVE_LINES = [
   "I lead eight engineers. Twenty-plus applications ship on what we build.",
@@ -105,22 +106,46 @@ export function Street({
     const street = root.current;
     const sheet = canvas.current;
     const say = bubble.current;
-    const where = boxes.current?.[speaker.current];
-    if (!street || !sheet || !say || !where || !layout.current) return;
-    const { cell } = layout.current;
-    const [x, y, width] = where;
+    const stood = boxes.current;
+    if (!street || !sheet || !say || !stood || !layout.current) return;
+    const { cell, wide } = layout.current;
+    const who = speaker.current;
+    const [x, y, width] = stood[who];
+    // On a narrow street the snail sits on the office roof, where anyone
+    // else's bubble would land on him, so theirs starts to his right.
+    const floor =
+      !wide && who !== "snail"
+        ? (stood.snail[0] + stood.snail[2]) * cell + 8
+        : 12;
+    // The bubble is as wide as its words, up to the room it has, and that room
+    // depends on where it starts. So it is measured from the furthest left it
+    // could go; moved right from there, it can only have more room than it
+    // needs, never less.
+    say.style.maxWidth = `${Math.min(340, street.clientWidth - floor - 18)}px`;
+    say.style.left = `${floor}px`;
+    const span = say.offsetWidth;
     const centre = (x + width / 2) * cell;
-    const top = sheet.offsetTop + y * cell;
     const left = Math.max(
-      12,
-      Math.min(centre - 46, street.clientWidth - say.offsetWidth - 18),
+      floor,
+      Math.min(centre - 46, street.clientWidth - span - 18),
     );
+    // It sits above the speaker, or above anybody taller it would cover.
+    let top = y;
+    for (const other of CAST) {
+      if (other === who) continue;
+      const [theirX, theirY, theirWidth] = stood[other];
+      const under =
+        theirX * cell < left + span + 6 && (theirX + theirWidth) * cell > left;
+      if (under && theirY < top) top = theirY;
+    }
     say.style.left = `${left}px`;
-    say.style.bottom = `${street.clientHeight - top + 18}px`;
+    say.style.bottom = `${street.clientHeight - (sheet.offsetTop + top * cell) + 18}px`;
     say.style.setProperty(
       "--tail",
-      `${Math.max(14, Math.min(centre - left - 6, say.offsetWidth - 30))}px`,
+      `${Math.max(14, Math.min(centre - left - 6, span - 30))}px`,
     );
+    // Until now it had nowhere to be, and was hidden.
+    say.dataset.placed = "";
   }, []);
 
   /** Draws one frame and moves the buttons to where the three now stand. */
@@ -142,7 +167,7 @@ export function Street({
         snail: snailHit.current,
         crab: crabHit.current,
       };
-      for (const who of ["steve", "snail", "crab"] as const) {
+      for (const who of CAST) {
         const hit = hits[who];
         if (!hit) continue;
         const [x, y, width, height] = boxes.current[who];
@@ -244,8 +269,18 @@ export function Street({
   const night = scene.sky === "night";
   const hit = cn(
     "absolute cursor-pointer bg-transparent hover:outline-3 hover:outline-offset-2 hover:outline-dashed",
-    night ? "hover:outline-paper" : "hover:outline-ink",
+    // The page's blue focus ring is lost against the night sky.
+    night
+      ? "hover:outline-paper focus-visible:outline-hivis"
+      : "hover:outline-ink",
   );
+  const picture = `A pixel street ${night ? "at night" : "in the daytime"}: a green site office, ${
+    scene.asleep
+      ? "with Steve asleep inside it"
+      : scene.job === "camera"
+        ? "Steve outside it with a broadcast camera on his shoulder"
+        : "Steve outside it with a laptop"
+  }, a snail in a site hat and a crab in a hi-vis vest.`;
   const mode =
     "font-pixel min-h-11 cursor-pointer px-3 py-2.5 text-[13px]/none aria-pressed:bg-ink aria-pressed:text-paper";
 
@@ -254,7 +289,7 @@ export function Street({
       ref={root}
       data-night={night || undefined}
       className={cn(
-        "relative mt-3 overflow-hidden pt-[214px] sm:pt-[118px]",
+        "@container relative mt-3 overflow-hidden pt-[214px] sm:pt-[118px]",
         // The sky starts under the bubble's headroom, so the bubble is always on paper.
         night &&
           "bg-linear-[var(--paper)_0,var(--paper)_214px,var(--night)_214px] sm:bg-linear-[var(--paper)_0,var(--paper)_118px,var(--night)_118px]",
@@ -263,6 +298,7 @@ export function Street({
       <div
         role="group"
         aria-label="Which half of the week"
+        data-needs-js
         className="bg-card shadow-px absolute top-2 right-3 z-4 m-[3px] flex sm:top-3.5 sm:right-6"
       >
         <button
@@ -283,10 +319,48 @@ export function Street({
         </button>
       </div>
 
+      <canvas
+        ref={canvas}
+        data-pixel
+        data-street
+        width={288}
+        height={STREET_ROWS}
+        role="img"
+        aria-label={picture}
+        className="block w-full"
+      />
+
+      <button
+        ref={steveHit}
+        type="button"
+        data-needs-js
+        onClick={askSteve}
+        aria-label="Steve: what is he doing right now?"
+        className={hit}
+      />
+      <button
+        ref={snailHit}
+        type="button"
+        data-needs-js
+        onClick={askSnail}
+        aria-label="The snail from Snag"
+        className={hit}
+      />
+      <button
+        ref={crabHit}
+        type="button"
+        data-needs-js
+        onClick={askCrab}
+        aria-label="The crab from Bin Man"
+        className={hit}
+      />
+      {/* After the three of them in the document, so that Tab goes on from
+          whoever was asked to what they said. It has no place until the street
+          is drawn, and stays hidden until it has one. */}
       <p
         ref={bubble}
         role="status"
-        className="bg-card shadow-lift after:bg-card absolute z-3 max-w-[min(340px,calc(100%-24px))] px-3.5 py-3 text-[17px]/[1.35] font-semibold after:absolute after:-bottom-3 after:left-(--tail,40px) after:size-3 after:shadow-[3px_3px_0_0_var(--ink),-3px_0_0_0_var(--ink)]"
+        className="bg-card shadow-lift after:bg-card invisible absolute z-3 max-w-[min(340px,calc(100%-24px))] px-3.5 py-3 text-[17px]/[1.35] font-semibold after:absolute after:-bottom-3 after:left-(--tail,40px) after:size-3 after:shadow-[3px_3px_0_0_var(--ink),-3px_0_0_0_var(--ink)] data-placed:visible"
       >
         {line.text}
         {line.link && (
@@ -301,38 +375,6 @@ export function Street({
           </>
         )}
       </p>
-
-      <canvas
-        ref={canvas}
-        data-pixel
-        width={288}
-        height={STREET_ROWS}
-        role="img"
-        aria-label="A pixel street: a green site office, Steve standing outside it, a snail in a site hat, three wheelie bins and a crab in a hi-vis vest."
-        className="block w-full"
-      />
-
-      <button
-        ref={steveHit}
-        type="button"
-        onClick={askSteve}
-        aria-label="Steve: what is he doing right now?"
-        className={hit}
-      />
-      <button
-        ref={snailHit}
-        type="button"
-        onClick={askSnail}
-        aria-label="The snail from Snag"
-        className={hit}
-      />
-      <button
-        ref={crabHit}
-        type="button"
-        onClick={askCrab}
-        aria-label="The crab from Bin Man"
-        className={hit}
-      />
     </div>
   );
 }

@@ -79,23 +79,40 @@ const DRAFT_TYPE =
  */
 export function Fluff({ draft }: { draft: DraftPiece[] }) {
   const sheet = useRef<HTMLDivElement>(null);
+  const sentence = useRef<HTMLParagraphElement>(null);
   const bin = useRef<HTMLCanvasElement>(null);
-  const pieces = useRef(new Map<number, HTMLSpanElement>());
+  const pieces = useRef(new Map<number, HTMLElement>());
   const alive = useRef(true);
   const busy = useRef(false);
 
   const lumps = draft.flatMap((piece, index) => (piece.fluff ? [index] : []));
+  // A lump leaves the sentence when it lifts off and is in the bin when it
+  // lands, a little over half a second later.
   const [binned, setBinned] = useState<number[]>([]);
+  const [landed, setLanded] = useState(0);
   const [marked, setMarked] = useState<number | null>(null);
   const [running, setRunning] = useState(false);
   const [lidOpen, setLidOpen] = useState(false);
   const [celebrating, setCelebrating] = useState(false);
-  const clean = binned.length === lumps.length;
+  const clean = landed === lumps.length;
+
+  /**
+   * The second draft is shorter than the first, and a sheet that shrank as the
+   * words left would drag the rest of the page up the screen under the reader.
+   * So the sentence keeps the height it had with every word in it.
+   */
+  const holdHeight = () => {
+    const node = sentence.current;
+    if (node && !node.style.minHeight)
+      node.style.minHeight = `${node.offsetHeight}px`;
+  };
 
   const run = useCallback(async () => {
     if (busy.current) return;
+    holdHeight();
     if (isStill()) {
       setBinned(lumps);
+      setLanded(lumps.length);
       return;
     }
     busy.current = true;
@@ -110,13 +127,15 @@ export function Fluff({ draft }: { draft: DraftPiece[] }) {
       // The lump leaves the sentence and a copy of it flies to the bin.
       const from = piece.getClientRects()[0] ?? piece.getBoundingClientRect();
       const ghost = document.createElement("span");
+      // Placed on the page, not the screen, so it still lands in the bin if the
+      // reader scrolls while it is in the air.
       ghost.className = cn(
-        "bg-hivis text-ink pointer-events-none fixed z-30 whitespace-nowrap",
+        "bg-hivis text-ink pointer-events-none absolute z-30 whitespace-nowrap",
         DRAFT_TYPE,
       );
       ghost.textContent = piece.textContent?.trim() ?? "";
-      ghost.style.left = `${from.left}px`;
-      ghost.style.top = `${from.top}px`;
+      ghost.style.left = `${from.left + window.scrollX}px`;
+      ghost.style.top = `${from.top + window.scrollY}px`;
       document.body.appendChild(ghost);
       setBinned((gone) => [...gone, index]);
       setMarked(null);
@@ -142,6 +161,7 @@ export function Fluff({ draft }: { draft: DraftPiece[] }) {
       }
       ghost.remove();
       if (!alive.current) return;
+      setLanded((count) => count + 1);
       setLidOpen(false);
       await wait(140);
     }
@@ -150,6 +170,7 @@ export function Fluff({ draft }: { draft: DraftPiece[] }) {
     setRunning(false);
     setMarked(null);
     setBinned(lumps);
+    setLanded(lumps.length);
     setCelebrating(true);
     window.setTimeout(() => alive.current && setCelebrating(false), 2400);
     // `lumps` is derived from `draft`, which does not change while this runs.
@@ -172,9 +193,23 @@ export function Fluff({ draft }: { draft: DraftPiece[] }) {
 
   const putBack = () => {
     setBinned([]);
+    setLanded(0);
     setMarked(null);
     setCelebrating(false);
   };
+
+  // The height being held was measured at one width. At another, with every
+  // word back in, it is measured afresh the next time they are binned.
+  useEffect(() => {
+    let width = window.innerWidth;
+    const release = () => {
+      if (window.innerWidth === width) return;
+      width = window.innerWidth;
+      if (sentence.current) sentence.current.style.minHeight = "";
+    };
+    window.addEventListener("resize", release);
+    return () => window.removeEventListener("resize", release);
+  }, []);
 
   useEffect(() => {
     alive.current = true;
@@ -211,20 +246,23 @@ export function Fluff({ draft }: { draft: DraftPiece[] }) {
           mood={clean ? "pleased" : running ? "looking" : "idle"}
           className="absolute top-[-70px] right-9 w-[110px]"
         />
-        <p data-testid="draft" className={DRAFT_TYPE}>
+        <p ref={sentence} data-testid="draft" className={DRAFT_TYPE}>
           {draft.map((piece, index) =>
             piece.fluff ? (
-              <span
+              // Marked as struck out, which it is about to be: anything that
+              // reads the page without running it should not take the first
+              // draft for the real one.
+              <del
                 key={index}
                 ref={(node) => {
                   if (node) pieces.current.set(index, node);
                   else pieces.current.delete(index);
                 }}
                 hidden={binned.includes(index)}
-                className={cn(marked === index && "bg-hivis")}
+                className={cn("no-underline", marked === index && "bg-hivis")}
               >
                 {piece.text}
-              </span>
+              </del>
             ) : (
               piece.text
             ),
@@ -261,12 +299,10 @@ export function Fluff({ draft }: { draft: DraftPiece[] }) {
           <Actor
             who="crab"
             mood={celebrating ? "happy" : running ? "scanning" : "idle"}
-            className="w-36"
+            className="w-45"
           />
         </div>
-        <p className="font-pixel text-[15px]/[1.3]">
-          In the bin: {binned.length}
-        </p>
+        <p className="font-pixel text-[15px]/[1.3]">In the bin: {landed}</p>
         <button
           type="button"
           data-needs-js

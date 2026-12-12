@@ -8,16 +8,13 @@ function generateMarkdown(): string {
     .map((w) => {
       const desc = Array.isArray(w.description)
         ? w.description.map((d) => `- ${d}`).join("\n")
-        : w.description ?? "";
-      return `### ${w.title} — ${w.company}\n${w.start}${w.end ? ` to ${w.end}` : " to Present"} · ${w.location ?? ""}\n\n${desc}`;
+        : (w.description ?? "");
+      return `### ${w.title}, ${w.company}\n${[`${w.start} to ${w.end ?? "present"}`, w.location].filter(Boolean).join(" · ")}\n\n${desc}`;
     })
     .join("\n\n");
 
   const education = DATA.education
-    .map(
-      (e) =>
-        `### ${e.degree}\n${e.school} · ${e.start} to ${e.end}`,
-    )
+    .map((e) => `### ${e.degree}\n${e.school} · ${e.start} to ${e.end}`)
     .join("\n\n");
 
   const projects = DATA.projects
@@ -37,7 +34,7 @@ function generateMarkdown(): string {
 
 ${DATA.summary}
 
-📍 ${DATA.location} · ✉️ ${DATA.contact.email}
+${DATA.location} · ${DATA.contact.email}
 
 ---
 

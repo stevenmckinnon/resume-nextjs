@@ -1,4 +1,3 @@
-import { Icons } from "@/components/icons";
 import {
   calculateYearsOfExperience,
   monthIndex,
@@ -10,10 +9,8 @@ const WORK: WorkExperience[] = [
   {
     company: "JPMorgan Chase",
     href: "https://jpmorgan.com",
-    badges: [],
     location: "Glasgow, Scotland",
     title: "Senior Lead Front-End Developer",
-    logoUrl: "/jpm.png",
     start: "February 2024",
     description: [
       `I lead eight engineers. We build the component library and BI tooling that 20+ applications across the firm ship on.`,
@@ -25,11 +22,9 @@ const WORK: WorkExperience[] = [
   },
   {
     company: "&Open",
-    badges: [],
     href: "https://andopen.co",
     location: "Remote",
     title: "Lead Front-End Developer",
-    logoUrl: "/andopen.png",
     start: "March 2022",
     end: "February 2024",
     description: [
@@ -42,10 +37,8 @@ const WORK: WorkExperience[] = [
   {
     company: "Evotix",
     href: "https://evotix.com/",
-    badges: [],
     location: "Remote",
     title: "Senior Front-End Developer",
-    logoUrl: "/evotix.png",
     start: "January 2021",
     end: "March 2022",
     description: [
@@ -58,10 +51,8 @@ const WORK: WorkExperience[] = [
   {
     company: "JPMorgan Chase",
     href: "https://jpmorgan.com",
-    badges: [],
     location: "Glasgow, Scotland",
     title: "Senior Front-End Developer",
-    logoUrl: "/jpm.png",
     start: "May 2019",
     end: "December 2020",
     description: [
@@ -72,10 +63,8 @@ const WORK: WorkExperience[] = [
   {
     company: "JPMorgan Chase",
     href: "https://jpmorgan.com",
-    badges: [],
     location: "Glasgow, Scotland",
     title: "Front-End Developer",
-    logoUrl: "/jpm.png",
     start: "June 2014",
     end: "May 2019",
     description: [
@@ -104,10 +93,8 @@ const yearsAtJPMorgan = Math.floor(
 
 export const DATA: Resume = {
   name: "Steve McKinnon",
-  initials: "SM",
   url: "https://stevemckinnon.co.uk",
   location: "Glasgow, Scotland",
-  locationLink: "https://www.google.com/maps/place/glasgow",
   description:
     "Senior Lead Front-End Developer at JPMorgan Chase. I build what other teams build with: component libraries, developer tooling and AI tools.",
   summary: `Front-end developer for ${calculateYearsOfExperience(
@@ -117,10 +104,8 @@ export const DATA: Resume = {
 I work on three things. A pattern and component library on top of the firm's design system, which twenty-plus internal applications ship on. The developer tooling around it: application scaffolding, BI tooling and one documentation pipeline. And AI, on the Risk Technology working group that sets how the area adopts and reuses it. I lead the eight engineers who build the library and the tooling.
 
 I care most about the parts that are hard to retrofit later: accessibility, API design, and sensible defaults.`,
-  avatarUrl: "/me.jpg",
-  // Same groups and names as the CV. The page used to list ten of these with no
-  // testing, accessibility or design systems, which are the things the summary
-  // says matter most.
+  // Same groups and names as the CV. The home page lists them by group in
+  // Before this; the print CV, the markdown and the MCP server read them too.
   skills: [
     { name: "TypeScript", group: "Languages" },
     { name: "JavaScript", group: "Languages" },
@@ -151,16 +136,15 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
     { value: "10+", label: "microsites merged into one docs pipeline" },
     { value: "8", label: "engineers I lead" },
   ],
-  // The Projects section runs in this order: the pillar with the most to open
-  // goes first. Every `atWork` line is taken from the roles in WORK, so a
-  // figure can only appear here if it already appears there.
+  // The three things the day job is made of, in the order Day job lists them.
+  // Every `atWork` line is taken from the roles in WORK, so a figure can only
+  // appear here if it already appears there (src/data/__tests__ checks).
   pillars: [
     {
       id: "ai",
       name: "AI",
       atWork:
         "On the Risk Technology AI working group, setting the standards for how the area adopts and reuses AI.",
-      also: { label: "This page is also an MCP server", href: "#mcp" },
     },
     {
       id: "developer-tooling",
@@ -181,32 +165,26 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       GitHub: {
         name: "GitHub",
         url: "https://github.com/stevenmckinnon",
-        icon: Icons.github,
         navbar: true,
       },
       Instagram: {
         name: "Instagram",
         url: "https://instagram.com/stevenmckinnon",
-        icon: Icons.instagram,
         navbar: true,
       },
       LinkedIn: {
         name: "LinkedIn",
         url: "https://www.linkedin.com/in/stevenmckinnon92/",
-        icon: Icons.linkedin,
-
         navbar: true,
       },
       X: {
         name: "X",
         url: "https://x.com/stevenmckinnon",
-        icon: Icons.x,
         navbar: true,
       },
       email: {
         name: "Send Email",
         url: "mailto:hello@stevenmckinnon.co.uk",
-        icon: Icons.email,
         navbar: false,
       },
     },
@@ -217,10 +195,8 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       school: "Glasgow Caledonian University",
       href: "https://www.gcu.ac.uk/",
       degree: "Computer Games Software Development (BSc Honours)",
-      logoUrl: "/gcu.png",
       start: "September 2010",
       end: "May 2014",
-      defaultExpanded: false,
     },
   ],
   otherWork: [
@@ -231,9 +207,7 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       title: "Camera Operator",
       description:
         "Weekends and evenings on a broadcast camera. Live, no second take, and the director is in your ear the whole time.",
-      logoUrl: "/wwe.png",
       start: "November 2021",
-      defaultExpanded: false,
     },
     {
       company: "Insane Championship Wrestling",
@@ -242,9 +216,7 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       title: "Camera Operator",
       description:
         "Weekends and evenings on a broadcast camera. Live, no second take, and the director is in your ear the whole time.",
-      logoUrl: "/icw.png",
       start: "October 2020",
-      defaultExpanded: false,
     },
     {
       company: "Steven McKinnon Photography",
@@ -253,9 +225,7 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       title: "Photographer",
       description:
         "Freelance portrait, fashion and sports work. I run the website, the clients and the books myself.",
-      logoUrl: "/me.jpg",
       start: "January 2016",
-      defaultExpanded: false,
     },
   ],
   projects: [
@@ -270,8 +240,6 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       github: "https://github.com/stevenmckinnon/snag",
       platform: "macOS",
       pillar: "ai",
-      defaultExpanded: true,
-      tags: ["swift", "swiftui", "claude"],
       image: "/snag-demo.png",
       scene: "snag",
       featured: true,
@@ -286,8 +254,6 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       github: "https://github.com/stevenmckinnon/bin-man",
       platform: "macOS",
       pillar: "developer-tooling",
-      defaultExpanded: true,
-      tags: ["swift", "swiftui", "claude"],
       image: "/binman-demo.png",
       scene: "bin-man",
       featured: true,
@@ -302,8 +268,6 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       github: "https://github.com/stevenmckinnon/dashbar",
       platform: "macOS",
       pillar: "ai",
-      defaultExpanded: true,
-      tags: ["swift", "swiftui", "claude"],
       image: "/dashbar-demo.png",
       scene: "dashbar",
       featured: true,
@@ -316,28 +280,13 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       website: "https://caley.app",
       github: "https://github.com/stevenmckinnon/invoice-app",
       platform: "Web",
-      defaultExpanded: true,
-      logoUrl: "/caley-logo.svg",
-      tags: [
-        "nextjs",
-        "typescript",
-        "tailwindcss",
-        "betterauth",
-        "postgresql",
-        "vercel",
-        "shadcn",
-        "claude",
-      ],
       image: "/caley-demo.png",
       featured: true,
-      imageAlt: "Caley's dashboard on a phone, with invoices and what has been paid.",
+      imageAlt:
+        "Caley's dashboard on a phone, with invoices and what has been paid.",
       imageFocus: "left top",
-      // Only `standfirst` is filled in. `role`, `year` and `sections` need
-      // writing rather than deriving.
-      details: {
-        standfirst:
-          "An invoicing app built on Next.js and Prisma. It issues invoices, chases them by email through Resend, and tracks what has actually been paid.",
-      },
+      standfirst:
+        "An invoicing app built on Next.js and Prisma. It issues invoices, chases them by email through Resend, and tracks what has actually been paid.",
     },
     {
       // Lead with what it is to the person using it. The App Store subtitle
@@ -349,8 +298,6 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       website: "https://apps.apple.com/gb/app/marquee-tv/id6832108013",
       linkLabel: "App Store",
       platform: "iPhone · iPad · Apple TV",
-      defaultExpanded: true,
-      tags: ["swift", "swiftui", "sqlite"],
       image: "/marquee-demo.png",
       featured: true,
       imageAlt: "Marquee TV's library of films and series.",
@@ -362,9 +309,6 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       github: "https://github.com/stevenmckinnon/log-dumper",
       platform: "Library",
       pillar: "developer-tooling",
-      defaultExpanded: true,
-      tags: ["typescript"],
-      image: "/logdumper-demo.png",
     },
     {
       name: "xray.",
@@ -373,9 +317,6 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       github: "https://github.com/stevenmckinnon/xray",
       platform: "Dev tool",
       pillar: "component-libraries",
-      defaultExpanded: true,
-      tags: ["typescript"],
-      image: "/xray-demo.png",
     },
     {
       // Named by its address, not "this site": the same line is read on paper
@@ -387,9 +328,6 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       linkLabel: "Source",
       platform: "Web",
       pillar: "component-libraries",
-      defaultExpanded: true,
-      tags: ["nextjs", "typescript", "tailwindcss"],
-      image: "/site-demo.png",
     },
     {
       name: "CareerWealth",
@@ -398,17 +336,6 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       website: "https://careerwealth.dev",
       github: "https://github.com/stevenmckinnon/career-dashboard",
       platform: "Web",
-      defaultExpanded: true,
-      tags: [
-        "nextjs",
-        "typescript",
-        "tailwindcss",
-        "supabase",
-        "vercel",
-        "shadcn",
-        "claude",
-      ],
-      image: "/careerwealth.png",
     },
     {
       name: "Photography Portfolio",
@@ -416,16 +343,6 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       website: "https://stevenmckinnon.co.uk",
       github: "https://github.com/stevenmckinnon/photography",
       platform: "Web",
-      defaultExpanded: true,
-      tags: [
-        "nextjs",
-        "typescript",
-        "tailwindcss",
-        "cloudinary",
-        "vercel",
-        "shadcn",
-      ],
-      image: "/photography-demo.png",
     },
     {
       name: "Biosite",
@@ -433,9 +350,6 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       website: "https://www.mckinnon.bio",
       github: "https://github.com/stevenmckinnon/biosite",
       platform: "Web",
-      defaultExpanded: true,
-      tags: ["nextjs", "typescript", "tailwindcss", "vercel", "shadcn"],
-      image: "/biosite-demo.png",
     },
   ],
 } as const;

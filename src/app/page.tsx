@@ -28,6 +28,52 @@ const RoleLines = ({ lines }: { lines: string[] }) => (
   </ul>
 );
 
+const ROW = "border-ink flex flex-wrap gap-x-8 gap-y-1 border-t-3 py-5";
+const ROW_LABEL = "font-pixel basis-full pt-1 text-sm/[1.6] sm:basis-[210px]";
+const ROW_TITLE = "font-display text-2xl/tight font-bold tracking-[-0.01em]";
+
+/** One role: when, what, and what he did there. */
+const Role = ({
+  role,
+  open,
+  as: Tag = "li",
+}: {
+  role: WorkExperience;
+  /** Every line shown. Otherwise one line, and the rest behind a disclosure. */
+  open?: boolean;
+  as?: "li" | "div";
+}) => {
+  const [first, ...rest] = bullets(role.description);
+  return (
+    <Tag className={ROW}>
+      <p className={ROW_LABEL}>
+        {shortMonth(role.start)} to {role.end ? shortMonth(role.end) : "now"}
+      </p>
+      <div className="min-w-0 flex-[1_1_320px]">
+        <h3 className={ROW_TITLE}>
+          {role.title}, {role.company}
+        </h3>
+        <p className="text-ink-2">{first}</p>
+        {rest.length > 0 &&
+          (open ? (
+            <RoleLines lines={rest} />
+          ) : (
+            <details className="mt-2">
+              <summary className="font-pixel w-fit cursor-pointer py-1.5 text-[13px]/none underline underline-offset-[3px]">
+                The rest
+                <span className="sr-only">
+                  {" "}
+                  of {role.title}, {role.company}
+                </span>
+              </summary>
+              <RoleLines lines={rest} />
+            </details>
+          ))}
+      </div>
+    </Tag>
+  );
+};
+
 const HEADING =
   "font-display text-[clamp(36px,5vw,64px)]/[0.98] font-extrabold tracking-[-0.03em] text-balance";
 const KICKER = "text-ink-2 mt-3.5 max-w-[58ch]";
@@ -79,7 +125,17 @@ const tagFor = (project: Project) =>
 
 export default function Page() {
   const [opening, , closing] = DATA.summary.split("\n\n");
-  const current = DATA.work[0];
+  const [current, ...earlier] = DATA.work;
+  // The skills by their group, in the order the data lists them.
+  const skillGroups = [...new Set(DATA.skills.map((skill) => skill.group))].map(
+    (group) =>
+      [
+        group,
+        DATA.skills
+          .filter((skill) => skill.group === group)
+          .map((skill) => skill.name),
+      ] as const,
+  );
   const featured = DATA.projects.filter((project) => project.featured);
   const others = DATA.projects.filter((project) => !project.featured);
   const find = (name: string) =>
@@ -191,6 +247,10 @@ export default function Page() {
               </div>
             ))}
           </div>
+          {/* The role he is in now, in full. The earlier ones are further down. */}
+          <div className="border-ink mt-14 border-b-3">
+            <Role role={current} open as="div" />
+          </div>
         </Wrap>
       </section>
 
@@ -214,7 +274,7 @@ export default function Page() {
                     name: project.name,
                     // A project's standfirst is its one-sentence version, where it has one.
                     description:
-                      project.details?.standfirst ?? project.description,
+                      project.standfirst ?? project.description,
                     website: project.website,
                     linkLabel:
                       project.linkLabel ?? `Open ${host(project.website)}`,
@@ -258,7 +318,7 @@ export default function Page() {
                   {...(project.website.startsWith("/")
                     ? {}
                     : { target: "_blank", rel: "noopener noreferrer" })}
-                  className="font-display flex-[0_0_210px] text-xl/tight font-bold underline-offset-[3px]"
+                  className="font-display flex-[0_0_210px] text-xl/tight font-bold underline decoration-2 underline-offset-[3px]"
                 >
                   {project.name}
                 </a>
@@ -280,59 +340,37 @@ export default function Page() {
             {opening} {closing}
           </p>
           <ol className="border-ink mt-9 border-b-3">
-            {DATA.work.map((role, index) => {
-              const [first, ...rest] = bullets(role.description);
-              return (
-                <li
-                  key={`${role.company}-${role.start}`}
-                  className="border-ink flex flex-wrap gap-x-8 gap-y-1 border-t-3 py-5"
-                >
-                  <p className="font-pixel basis-full pt-1 text-sm/[1.6] sm:basis-[210px]">
-                    {shortMonth(role.start)} to{" "}
-                    {role.end ? shortMonth(role.end) : "now"}
-                  </p>
-                  <div className="min-w-0 flex-[1_1_320px]">
-                    <h3 className="font-display text-2xl/tight font-bold tracking-[-0.01em]">
-                      {role.title}, {role.company}
-                    </h3>
-                    <p className="text-ink-2">{first}</p>
-                    {rest.length > 0 &&
-                      (index === 0 ? (
-                        // The role he is in now is given in full.
-                        <RoleLines lines={rest} />
-                      ) : (
-                        // The earlier ones are a line each until asked.
-                        <details className="mt-2">
-                          <summary className="font-pixel w-fit cursor-pointer py-1.5 text-[13px]/none underline underline-offset-[3px]">
-                            The rest
-                            <span className="sr-only">
-                              {" "}
-                              of {role.title}, {role.company}
-                            </span>
-                          </summary>
-                          <RoleLines lines={rest} />
-                        </details>
-                      ))}
-                  </div>
-                </li>
-              );
-            })}
+            {earlier.map((role) => (
+              <Role key={`${role.company}-${role.start}`} role={role} />
+            ))}
             {DATA.education.map((education) => (
-              <li
-                key={education.school}
-                className="border-ink flex flex-wrap gap-x-8 gap-y-1 border-t-3 py-5"
-              >
-                <p className="font-pixel basis-full pt-1 text-sm/[1.6] sm:basis-[210px]">
+              <li key={education.school} className={ROW}>
+                <p className={ROW_LABEL}>
                   {yearOf(education.start)} to {yearOf(education.end)}
                 </p>
                 <div className="min-w-0 flex-[1_1_320px]">
-                  <h3 className="font-display text-2xl/tight font-bold tracking-[-0.01em]">
-                    {education.degree}
-                  </h3>
+                  <h3 className={ROW_TITLE}>{education.degree}</h3>
                   <p className="text-ink-2">{education.school}.</p>
                 </div>
               </li>
             ))}
+            {/* What all of that was built with, said once and plainly. */}
+            <li className={ROW}>
+              <p className={ROW_LABEL}>Throughout</p>
+              <div className="min-w-0 flex-[1_1_320px]">
+                <h3 className={ROW_TITLE}>What I work in</h3>
+                <dl className="text-ink-2 mt-1 space-y-1">
+                  {skillGroups.map(([group, names]) => (
+                    <div key={group}>
+                      <dt className="text-ink inline font-semibold">
+                        {group}:{" "}
+                      </dt>
+                      <dd className="inline">{names.join(", ")}.</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </li>
           </ol>
         </Wrap>
       </section>

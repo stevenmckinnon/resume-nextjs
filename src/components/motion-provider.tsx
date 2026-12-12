@@ -3,21 +3,14 @@
 import { MotionConfig } from "framer-motion";
 
 /**
- * Makes `prefers-reduced-motion` actually reach Framer Motion.
+ * Makes `prefers-reduced-motion` reach Framer Motion, for the one page that
+ * uses it (the Log Dumper page).
  *
- * The `@media (prefers-reduced-motion: reduce)` block in globals.css only
- * overrides CSS `transition-duration` and `animation-duration`. Framer Motion
- * does neither — it writes inline `transform`/`opacity`/`filter` on every
- * frame from its own rAF loop — so every entrance, the navbar slide and the
- * hero stagger ran at full duration for people who had explicitly asked for
- * less. `reducedMotion="user"` disables transform and layout animation while
- * still allowing opacity to cross-fade, so content appears rather than snaps.
- *
- * Scroll-linked `useTransform` bindings are not animations and are not covered
- * by this — those check `useReducedMotion()` at their own call site.
+ * The reduced-motion block in globals.css only shortens CSS transitions and
+ * animations. Framer Motion uses neither: it writes inline styles on every
+ * frame from its own loop. `reducedMotion="user"` turns off its transform and
+ * layout animation and leaves opacity, so content still appears.
  */
-export const MotionProvider = ({
-  children,
-}: {
-  children: React.ReactNode;
-}) => <MotionConfig reducedMotion="user">{children}</MotionConfig>;
+export const MotionProvider = ({ children }: { children: React.ReactNode }) => (
+  <MotionConfig reducedMotion="user">{children}</MotionConfig>
+);

@@ -39,7 +39,7 @@ export default function NotFound() {
             </Link>
           </div>
         </div>
-        <Actor who="crab" mood="clipboard" className="w-44 max-sm:w-32" />
+        <Actor who="crab" mood="clipboard" className="w-55 max-sm:w-40" />
       </div>
     </div>
   );

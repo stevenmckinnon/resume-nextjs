@@ -1,8 +1,8 @@
 "use client";
 
+import { useStill } from "@/components/crew/use-still";
 import { cn } from "@/lib/utils";
 import type { Project } from "@/types/resume";
-import { useReducedMotion } from "framer-motion";
 import dynamic from "next/dynamic";
 import {
   useCallback,
@@ -67,7 +67,7 @@ export const ProjectScene = ({
   ref?: Ref<SceneHandle>;
 }) => {
   const box = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
+  const reduced = useStill();
   const [near, setNear] = useState(false);
   // Counts replays on a touch screen, where the only way to play a stage that
   // has played its once is to mount it again.
@@ -120,27 +120,36 @@ export const ProjectScene = ({
     // On a touch screen the stage plays itself when it is first seen.
     if (!autoplay || reduced || !element || !canHover()) return;
     if (typeof IntersectionObserver === "undefined") return;
-    let frame = 0;
-    // The scene is a chunk that may still be on its way: wait for it, briefly.
-    const whenUp = (tries: number) => {
-      if (stage()) frame = window.setTimeout(play, 80);
-      else if (tries > 0)
-        frame = requestAnimationFrame(() => whenUp(tries - 1));
+    let timer = 0;
+    let arriving: MutationObserver | null = null;
+    const whenUp = () => {
+      if (stage()) {
+        timer = window.setTimeout(play, 80);
+        return;
+      }
+      // The scene is a chunk that may still be on its way, and on a slow
+      // connection it can be a while: wait for it to be put in the box.
+      arriving = new MutationObserver(() => {
+        if (!stage()) return;
+        arriving?.disconnect();
+        timer = window.setTimeout(play, 80);
+      });
+      arriving.observe(element, { childList: true, subtree: true });
     };
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
         observer.disconnect();
         setNear(true);
-        whenUp(180);
+        whenUp();
       },
       { threshold: 0.6 },
     );
     observer.observe(element);
     return () => {
       observer.disconnect();
-      window.clearTimeout(frame);
-      cancelAnimationFrame(frame);
+      arriving?.disconnect();
+      window.clearTimeout(timer);
     };
   }, [autoplay, reduced, play]);
 

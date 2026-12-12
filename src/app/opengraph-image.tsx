@@ -48,6 +48,9 @@ function street() {
   // Steve clear of the bins.
   layout.cabin = 62;
   layout.steve = layout.cabin + 62;
+  // On the page the sun hangs over the snail. Here that is under the
+  // subtitle, so it goes to the right, where the card has only sky.
+  layout.sky = Math.round(layout.columns * 0.86);
   cast.snail.x = 22;
   cast.crab.x = layout.crabHome;
   cast.crab.mood = "waving";

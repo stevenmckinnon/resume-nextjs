@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { STILL_TICK, currentTick, isStill, onTick } from "./clock";
 import {
   CRAB_HEADROOM,
+  CRAB_MARGIN,
   paintCrab,
   paintSnail,
   paintSteve,
@@ -21,7 +22,7 @@ type ActorProps = (
 
 const SIZE = {
   snail: [22, 14],
-  crab: [24, 16 + CRAB_HEADROOM],
+  crab: [24 + CRAB_MARGIN * 2, 16 + CRAB_HEADROOM],
   steve: [22, 24],
 } as const;
 
@@ -45,7 +46,7 @@ export function Actor({ who, mood, className }: ActorProps) {
       pen.clearRect(0, 0, width, height);
       if (who === "snail") paintSnail(pen, mood, at, 0, 0);
       else if (who === "steve") paintSteve(pen, mood, at, 0, 0);
-      else paintCrab(pen, mood, tick, 0, CRAB_HEADROOM, { still });
+      else paintCrab(pen, mood, tick, CRAB_MARGIN, CRAB_HEADROOM, { still });
     };
     draw(currentTick());
     return onTick(draw);

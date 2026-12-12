@@ -19,6 +19,8 @@ type Pen = CanvasRenderingContext2D;
 
 /** Rows the crab needs above his shell for a raised claw or a whistled note. */
 export const CRAB_HEADROOM = 6;
+/** Columns he needs each side for his outline, a held clipboard or a note. */
+export const CRAB_MARGIN = 3;
 
 export function paintGrid(
   pen: Pen,
@@ -81,6 +83,9 @@ export function paintCrab(
       frozen: still,
       walking,
       fixedX: true,
+      // His own outline, as in the app wherever the background is busy: the
+      // whites of his eyes are lost against paper without it.
+      outlined: true,
     },
     1,
     left,

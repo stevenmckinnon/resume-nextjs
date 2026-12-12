@@ -29,9 +29,13 @@ export type StreetLayout = {
   cabin: number;
   steve: number;
   crabHome: number;
+  /** How far left of home the crab walks to stand beside the bins. */
+  crabReach: number;
   bins: number;
   binCount: number;
   lamp: number;
+  /** Where the sun or the moon hangs. */
+  sky: number;
   snailMin: number;
   snailMax: number;
 };
@@ -54,39 +58,92 @@ export const newCast = (): StreetCast => ({
   steve: { waveUntil: 22 },
 });
 
+// Widths, in cells, of the things that stand on the pavement.
+const CABIN = 60;
+/** From Steve's left edge to the first clear column past his camera. */
+const STEVE_CLEAR = 25;
+const BIN_PITCH = 14;
+const CRAB = 24;
+/** The fewest columns the whole cast fits in, with two bins. */
+const WIDE = 204;
+
+/**
+ * Places everything for a street this many CSS pixels wide. From the left: the
+ * snail's patch, the office, Steve, the bins, the crab's patch, the lamp. Each
+ * is given its share of a wide street and its minimum on a tight one, so that
+ * nobody ever stands in front of anybody else.
+ */
 export function layoutStreet(width: number, cast: StreetCast): StreetLayout {
   const cell = width >= 1100 ? 5 : width >= 700 ? 4 : 3;
   const columns = Math.max(1, Math.ceil(width / cell));
-  const wide = columns >= 200;
-  const cabin = wide ? Math.round(columns * 0.36) : 3;
-  const steve = cabin + 58 + (wide ? 4 : 0);
-  const crabHome = wide ? Math.round(columns * 0.68) + 44 : columns - 26;
-  const bins = wide
-    ? Math.round(columns * 0.68)
-    : crabHome - (steve + 22) >= 22
-      ? steve + 26
-      : -1;
-  const layout: StreetLayout = {
-    cell,
-    columns,
-    wide,
-    cabin,
-    steve,
-    crabHome,
-    bins,
-    binCount: wide ? 3 : 1,
-    lamp: wide ? columns - 10 : -1,
-    snailMin: 6,
-    snailMax: cabin - 28,
-  };
-  // With no room to walk, the snail sits on the office roof.
-  if (!wide) {
+  const wide = columns >= WIDE;
+  let layout: StreetLayout;
+  if (wide) {
+    const binCount = columns >= WIDE + BIN_PITCH ? 3 : 2;
+    // From the first bin to where the crab stands beside the last one, with
+    // room for the clipboard he holds out to his left.
+    const binRun = binCount * BIN_PITCH - 1;
+    const lamp = columns - 10;
+    // Clear of the lamp post, counting the note he whistles to his right.
+    const furthestHome = lamp - CRAB - 5;
+    // Room to the right of the office for Steve, a gap, the bins and a walk.
+    const cabin = Math.min(
+      Math.round(columns * 0.36),
+      furthestHome - 10 - binRun - STEVE_CLEAR - CABIN - 2,
+    );
+    const steve = cabin + CABIN + 2;
+    const bins = Math.max(
+      steve + STEVE_CLEAR,
+      Math.min(Math.round(columns * 0.68), furthestHome - 10 - binRun),
+    );
+    const crabHome = Math.min(bins + binRun + 22, furthestHome);
+    layout = {
+      cell,
+      columns,
+      wide,
+      cabin,
+      steve,
+      crabHome,
+      crabReach: crabHome - (bins + binRun),
+      bins,
+      binCount,
+      lamp,
+      sky: Math.max(6, Math.round(cabin / 2) - 4),
+      snailMin: 6,
+      snailMax: cabin - 28,
+    };
+    if (cast.snail.x > layout.snailMax) cast.snail.x = layout.snailMax;
+  } else {
+    // The crab keeps to the right-hand edge, clear of it by the note he
+    // whistles. Steve stands as near the office door as that leaves room for,
+    // and on the narrowest phones the office gives up its margin too.
+    const crabHome = columns - CRAB - 4;
+    const cabin = Math.max(0, Math.min(3, crabHome - STEVE_CLEAR - CABIN + 6));
+    const steve = Math.min(cabin + CABIN - 2, crabHome - STEVE_CLEAR + 1);
+    layout = {
+      cell,
+      columns,
+      wide,
+      cabin,
+      steve,
+      crabHome,
+      crabReach: 0,
+      // One bin, where there is room for it between Steve and the crab.
+      bins: crabHome - steve >= STEVE_CLEAR + 13 ? steve + STEVE_CLEAR : -1,
+      binCount: 1,
+      lamp: -1,
+      sky: Math.round(columns * 0.86),
+      snailMin: cabin + 4,
+      snailMax: cabin + 4,
+    };
+    // With no room to walk, the snail sits on the office roof.
     cast.snail.x = cabin + 4;
     cast.snail.direction = 1;
     cast.snail.mood = "idle";
-  } else if (cast.snail.x > layout.snailMax) {
-    cast.snail.x = layout.snailMax;
   }
+  // He is at home until his round moves him, which under reduced motion is
+  // never: the first frame has to be a right one.
+  cast.crab.x = layout.crabHome;
   return layout;
 }
 
@@ -131,7 +188,7 @@ export function stepCrab(
     return;
   }
   const beat = tick % 112;
-  const reach = 22;
+  const reach = layout.crabReach;
   if (beat < 44) {
     crab.x = layout.crabHome;
     crab.mood = "idle";
@@ -220,7 +277,7 @@ export function drawStreet(
         star % 5 === 0 ? "#fff8e7" : "#8f9bd6",
       );
     }
-    const moon = Math.round(columns * 0.86);
+    const moon = layout.sky;
     fill(moon, 5, 7, 7, "#fff8e7");
     for (const [x, y] of [
       [0, 5],
@@ -231,7 +288,7 @@ export function drawStreet(
       fill(moon + x, y, 1, 1, "#111942");
     fill(moon + 4, 7, 2, 2, "#e4d6b6");
   } else {
-    const sun = Math.round(columns * 0.86);
+    const sun = layout.sky;
     fill(sun + 1, 4, 6, 8, "#ffd14d");
     fill(sun, 5, 8, 6, "#ffd14d");
     const drift = Math.floor(at / 20);

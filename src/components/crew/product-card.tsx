@@ -69,7 +69,7 @@ export function ProductCard({
         <Actor
           who="crab"
           mood="whistling"
-          className="pointer-events-none absolute right-5.5 bottom-full w-[120px]"
+          className="pointer-events-none absolute right-5.5 bottom-full w-[150px]"
         />
       )}
 
@@ -119,7 +119,7 @@ export function ProductCard({
           <a
             href={project.website}
             {...external(project.website)}
-            className="no-underline hover:underline"
+            className="underline decoration-2 underline-offset-[5px]"
           >
             {project.name}
           </a>

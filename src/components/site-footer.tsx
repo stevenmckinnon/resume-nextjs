@@ -26,12 +26,12 @@ export const SiteFooter = () => {
             </h2>
             <a
               href={`mailto:${email}`}
-              className="font-display mt-5 inline-block text-[clamp(20px,3vw,34px)]/tight font-semibold wrap-anywhere underline-offset-[3px]"
+              className="font-display mt-5 inline-block text-[clamp(20px,3vw,34px)]/tight font-semibold wrap-anywhere underline decoration-2 underline-offset-[5px]"
             >
               {email}
             </a>
           </div>
-          <Actor who="crab" mood="waving" className="w-36" />
+          <Actor who="crab" mood="waving" className="w-45" />
         </div>
 
         <div className="mt-9 flex flex-wrap gap-4">
@@ -70,7 +70,7 @@ export const SiteFooter = () => {
             href={SOURCE}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-paper underline-offset-[3px]"
+            className="text-paper underline underline-offset-[3px]"
           >
             its source is public
           </a>

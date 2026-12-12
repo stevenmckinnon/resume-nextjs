@@ -42,25 +42,11 @@ const eslintConfig = [
       "better-tailwindcss/enforce-consistent-line-wrapping": "off",
       "better-tailwindcss/no-unnecessary-whitespace": "off",
 
-      // Hand-written in globals.css because they need keyframes, range-input
-      // pseudo-elements or print rules that utilities cannot express.
+      // Hand-written in globals.css because they need keyframes or print rules
+      // that utilities cannot express.
       "better-tailwindcss/no-unknown-classes": [
         "error",
-        {
-          ignore: [
-            "^hero-name$",
-            "^docking-name$",
-            "^scrub",
-            "^tally$",
-            "^reveal",
-            "^print-cv",
-            // The Foundations overlay: marks placed by measurement.
-            "^fx(-|$)",
-            "^no-scrollbar$",
-            // Sonner styles itself from this class name.
-            "^toaster$",
-          ],
-        },
+        { ignore: ["^reveal", "^print-cv"] },
       ],
     },
     settings: {
@@ -75,14 +61,6 @@ const eslintConfig = [
     // Tests pass fixture classNames like "custom-class" to assert className
     // merging. They are deliberately not Tailwind utilities.
     files: ["**/__tests__/**/*.{ts,tsx}", "**/*.test.{ts,tsx}"],
-    rules: {
-      "better-tailwindcss/no-unknown-classes": "off",
-    },
-  },
-  {
-    // The email template configures its own Tailwind theme inline, so the
-    // project theme the rule resolves from does not know its colour names.
-    files: ["src/components/emails/**/*.tsx"],
     rules: {
       "better-tailwindcss/no-unknown-classes": "off",
     },

@@ -20,6 +20,9 @@ const motionQuery = () =>
   typeof window !== "undefined" && typeof window.matchMedia === "function"
     ? window.matchMedia("(prefers-reduced-motion: reduce)")
     : null;
+// The one that is listened to is held here: a query nothing refers to can be
+// collected, and its listener with it.
+let watched: MediaQueryList | null = null;
 
 /** True when the visitor asked for less motion: draw the still frame. */
 export const isStill = () => motionQuery()?.matches ?? false;
@@ -44,7 +47,8 @@ export function onTick(listener: Listener): () => void {
     document.addEventListener("visibilitychange", pace);
     // A changed preference redraws everything once, so a sprite caught
     // mid-step settles on its still frame.
-    motionQuery()?.addEventListener?.("change", () => {
+    watched = motionQuery();
+    watched?.addEventListener?.("change", () => {
       pace();
       listeners.forEach((each) => each(tick));
     });

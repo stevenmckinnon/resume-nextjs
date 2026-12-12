@@ -254,6 +254,33 @@ canvas[data-pixel] {
   image-rendering: pixelated;
 }
 
+/* The street before its script has drawn it: the right height for its width,
+   so nothing moves when it is, and the pavement and road already down. The
+   cell sizes and widths are layoutStreet's, and the colours are drawStreet's. */
+canvas[data-street] {
+  --cell: 3px;
+  height: calc(62 * var(--cell));
+  background: linear-gradient(
+    to top,
+    #4b4d56 0 calc(7 * var(--cell)),
+    #24252b 0 calc(8 * var(--cell)),
+    #e4d6b6 0 calc(12 * var(--cell)),
+    transparent 0
+  );
+}
+
+@container (min-width: 700px) {
+  canvas[data-street] {
+    --cell: 4px;
+  }
+}
+
+@container (min-width: 1100px) {
+  canvas[data-street] {
+    --cell: 5px;
+  }
+}
+
 /* The stamp lands. Stepped, like everything else that moves here. */
 @keyframes thump {
   from {

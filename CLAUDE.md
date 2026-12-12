@@ -33,6 +33,8 @@ This is a **personal portfolio/resume site** built with Next.js 16 (App Router),
 
 All resume content lives in a single source of truth: **`src/data/resume.tsx`** — a `DATA` constant typed as `Resume` (see `src/types/resume.ts`). Updating personal info, work history, skills, education, projects, or nav links all happens here.
 
+The site is organised around three pillars, `DATA.pillars` (AI, developer tooling, component libraries): each has an `atWork` line for the day job and the projects whose `pillar` matches it. A project with a `pillar` gets an image tile in that pillar's row of the Projects section; one without is a row under Also shipped. Every figure in an `atWork` line must already appear in the roles in `WORK`.
+
 ### Key Directories
 
 - `src/app/` — Next.js App Router pages and API routes
@@ -44,7 +46,7 @@ All resume content lives in a single source of truth: **`src/data/resume.tsx`** 
 - `src/components/` — All React components
   - `ui/` — shadcn/ui primitives (Avatar, Badge, Button, Card, Form, Input, etc.)
   - `magicui/` — Custom animation/visual components (Confetti)
-  - Feature components: `hero.tsx`, `career-timeline.tsx`, `rundown.tsx`, `mixer.tsx`, `length-toggle.tsx`, `foundations.tsx`, `print-cv.tsx`, `reveal.tsx`, `project-tile.tsx`, `project-scene.tsx`, `skills-section.tsx`, `contact.tsx`
+  - Feature components: `hero.tsx`, `career-timeline.tsx`, `rundown.tsx`, `mixer.tsx`, `length-toggle.tsx`, `foundations.tsx`, `print-cv.tsx`, `reveal.tsx`, `project-pillar.tsx`, `project-tile.tsx`, `project-scene.tsx`, `skills-section.tsx`, `contact.tsx`
 - `src/types/resume.ts` — TypeScript types for all resume data structures plus `iconMap` for project tech icons
 - `src/lib/utils.ts` — `cn()` helper, `formatDate()`, `calculateYearsOfExperience()`, month and duration helpers
 - `src/lib/career.ts` — Turns `DATA` into the timeline's tracks and clips

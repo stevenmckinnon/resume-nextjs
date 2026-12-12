@@ -2,12 +2,12 @@ import { ProjectLinks } from "@/components/project-links";
 import type { Project } from "@/types/resume";
 
 /**
- * Smaller builds as a list, one row each, no screenshots.
+ * Everything that is not the public side of a pillar, as a list: one row
+ * each, no screenshots.
  *
- * With eight projects, an image tile for every one gave a link-in-bio tool
- * the same weight as an app on the App Store. Products keep the images; these
- * get a name, a line and their links, which is all they need. A new side
- * project lands here by default, so the image grid stops growing.
+ * These are real and some of them are on the App Store, but they are not what
+ * the page is arguing for, so they get a name, a line and their links. A new
+ * side project lands here by default, so the tile rows stop growing.
  */
 export const ProjectIndex = ({ projects }: { projects: Project[] }) => {
   if (!projects.length) return null;
@@ -15,7 +15,7 @@ export const ProjectIndex = ({ projects }: { projects: Project[] }) => {
   return (
     <div>
       <h3 className="text-muted-foreground font-mono text-xs tracking-wide uppercase">
-        Smaller builds
+        Also shipped
       </h3>
       <ul className="border-border/60 mt-4 border-t">
         {projects.map((project) => (

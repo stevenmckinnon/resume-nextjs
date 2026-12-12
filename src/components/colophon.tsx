@@ -70,7 +70,7 @@ export const Colophon = () => (
           hints at it, so it gets the heading and the interaction. It sits
           outside the colophon rather than under its label: the endpoint is not
           a note about how the site was made, it is a thing you can use. */}
-      <div className="flex flex-col gap-4">
+      <div id="mcp" className="flex scroll-mt-24 flex-col gap-4">
         <h2 className="text-foreground font-display max-w-[20ch] text-3xl font-bold tracking-tight text-balance md:text-4xl lg:text-5xl">
           This page is also an MCP server
         </h2>

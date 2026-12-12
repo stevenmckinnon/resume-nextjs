@@ -20,7 +20,14 @@ import { useId } from "react";
  * screenshot was never legible at any size, and making the whole card a button
  * would have taken the real URLs out of the page entirely.
  */
-export const ProjectTile = ({ project }: { project: Project }) => {
+export const ProjectTile = ({
+  project,
+  as: Heading = "h3",
+}: {
+  project: Project;
+  /** h4 under a pillar's own heading; h3 where the section is the parent. */
+  as?: "h3" | "h4";
+}) => {
   const { open, active } = useProjectDialog();
   const titleId = useId();
   const isOpen = active?.name === project.name;
@@ -68,7 +75,7 @@ export const ProjectTile = ({ project }: { project: Project }) => {
           platform={project.platform}
           className="short:mt-0 mt-5"
         />
-        <h3
+        <Heading
           id={titleId}
           className="group-hover:text-primary-accent font-display mt-1 inline-flex items-baseline gap-1.5 text-2xl font-bold tracking-tight transition-colors lg:text-3xl"
         >
@@ -78,7 +85,7 @@ export const ProjectTile = ({ project }: { project: Project }) => {
             strokeWidth={2}
             aria-hidden="true"
           />
-        </h3>
+        </Heading>
       </button>
 
       {project.description && (

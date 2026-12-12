@@ -1,9 +1,9 @@
 import { Contact } from "@/components/contact";
 import { GitHubActivity } from "@/components/github-activity";
 import { Hero } from "@/components/hero";
-import { LogDumperDemo } from "@/components/log-dumper-demo";
 import { OtherJob } from "@/components/other-job";
 import { ProjectIndex } from "@/components/project-index";
+import { ProjectPillar } from "@/components/project-pillar";
 import { ProjectTile } from "@/components/project-tile";
 import { Reveal } from "@/components/reveal";
 import { Rundown } from "@/components/rundown";
@@ -22,18 +22,14 @@ const Column = ({ children }: { children: React.ReactNode }) => (
 );
 
 export default function Page() {
-  // Two tiers. Products (things people use) get image tiles; everything else
-  // is a row in a compact list. The products run in the order DATA lists
-  // them, three to a row, so the first row is the three that play.
+  // Two tiers. A project that is the public side of a pillar gets an image
+  // tile in that pillar's row; everything else is a row in a compact list.
   const projects: Project[] = [...(DATA.projects ?? [])];
-  const products = projects.filter((project) => project.kind === "product");
-  // Anything with a live demo gets its own block instead of a row. A line
-  // describing a tool you can actually run three inches further down is the
-  // weaker of the two.
-  const builds = projects.filter(
-    (project) => project.kind !== "product" && !project.liveDemo,
-  );
-  const liveProjects = projects.filter((project) => project.liveDemo);
+  const pillars = DATA.pillars.map((pillar) => ({
+    pillar,
+    projects: projects.filter((project) => project.pillar === pillar.id),
+  }));
+  const others = projects.filter((project) => !project.pillar);
   const [lead, ...paragraphs] = DATA.summary.split("\n\n");
 
   return (
@@ -157,45 +153,36 @@ export default function Page() {
             <SectionHeading
               id="projects-heading"
               title="Projects"
-              kicker="Things I built because I wanted them to exist."
+              kicker="The day job is behind a firewall. These are the same three things, in the open."
               className="short:mb-8 mb-10 md:mb-16"
             />
           </Reveal>
 
-          {/* The short version flattens the grid into one list of names and
-              sentences, with the pictures gone. */}
-          <div className="short:grid short:grid-cols-1 short:gap-x-8 short:gap-y-6 short:md:grid-cols-2 short:lg:grid-cols-3">
-            <div className="short:contents grid grid-cols-1 gap-12 md:grid-cols-2 md:gap-x-8 md:gap-y-16 lg:grid-cols-3">
-              {products.map((project, index) => (
-                <Reveal key={project.name} order={index % 3}>
-                  <ProjectTile project={project} />
-                </Reveal>
-              ))}
-            </div>
-
-            {/* Smaller builds and the live demo are a list and a demo block in
-                the full view; the short view folds them into its one list. */}
-            {[...builds, ...liveProjects].map((project) => (
-              <div key={project.name} className="short:block hidden">
-                <ProjectTile project={project} />
-              </div>
+          <div className="short:gap-12 flex flex-col gap-20 md:gap-28">
+            {pillars.map(({ pillar, projects }) => (
+              <ProjectPillar
+                key={pillar.id}
+                pillar={pillar}
+                projects={projects}
+              />
             ))}
           </div>
 
-          {builds.length > 0 && (
-            <div className="short:hidden mt-20 md:mt-28">
-              <Reveal>
-                <ProjectIndex projects={builds} />
-              </Reveal>
-            </div>
-          )}
-
-          {liveProjects.length > 0 && (
-            <div className="short:hidden mt-16 md:mt-24">
-              <Reveal>
-                <LogDumperDemo />
-              </Reveal>
-            </div>
+          {others.length > 0 && (
+            <>
+              <div className="short:hidden mt-20 md:mt-28">
+                <Reveal>
+                  <ProjectIndex projects={others} />
+                </Reveal>
+              </div>
+              {/* The short version has no list: the rest are names and
+                  sentences in the same three columns as the rows above. */}
+              <div className="short:grid mt-12 hidden grid-cols-1 gap-x-8 gap-y-6 md:grid-cols-2 lg:grid-cols-3">
+                {others.map((project) => (
+                  <ProjectTile key={project.name} project={project} />
+                ))}
+              </div>
+            </>
           )}
         </section>
 

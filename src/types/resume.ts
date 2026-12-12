@@ -113,6 +113,21 @@ export type ProjectDetails = {
   sections?: { heading: string; body: string[] }[];
 };
 
+export type PillarId = "ai" | "developer-tooling" | "component-libraries";
+
+/**
+ * One of the three things the site is organised around. `atWork` is the day
+ * job's side of it, which cannot be shown; the projects carrying this pillar's
+ * id are the side that can.
+ */
+export type Pillar = {
+  id: PillarId;
+  name: string;
+  atWork: string;
+  /** One more thing to open that is not a project, such as the MCP endpoint. */
+  also?: { label: string; href: string };
+};
+
 export type Project = {
   name: string;
   description: string;
@@ -124,11 +139,12 @@ export type Project = {
   /** Where it runs, e.g. "Web", "macOS", "iPhone · iPad · Apple TV". */
   platform?: string;
   /**
-   * "product" gets an image tile: things people actually use. "build" (the
-   * default) gets one row in the compact list beneath. The list exists so a
-   * new side project lands in a tier instead of growing the image grid.
+   * Which of the three things Steve works on this is the public version of.
+   * A project with a pillar gets an image tile in that pillar's row. One
+   * without is a row under Also shipped, so a new side project lands there by
+   * default and the tile grid stops growing.
    */
-  kind?: "product" | "build";
+  pillar?: PillarId;
   defaultExpanded: boolean;
   logoUrl?: string;
   icon?: string;
@@ -140,12 +156,6 @@ export type Project = {
    * reduced motion, and in the dialog.
    */
   scene?: "dashbar" | "bin-man" | "snag";
-  /**
-   * Rendered as a live, interactive block instead of a screenshot tile, and
-   * skipped by the tile grid so it doesn't appear twice. Only set this where a
-   * real running demo exists — the flag decides layout, not just styling.
-   */
-  liveDemo?: boolean;
   /**
    * Extra prose for the project dialog. Absent is fine: every tile opens a
    * dialog regardless, since the enlarged screenshot is the baseline reason
@@ -165,6 +175,7 @@ export type Resume = {
   avatarUrl: string;
   skills: Skill[];
   highlights: Highlight[];
+  pillars: Pillar[];
   contact: Contact;
   work: WorkExperience[];
   education: EducationItem[];

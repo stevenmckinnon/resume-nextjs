@@ -101,7 +101,10 @@ export type Project = {
 
 export type Resume = {
   name: string;
+  /** The site's main address: metadata, the share card, the footer. */
   url: string;
+  /** The same site at its short address. The CV prints this one. */
+  shortUrl: string;
   location: string;
   description: string;
   summary: string;

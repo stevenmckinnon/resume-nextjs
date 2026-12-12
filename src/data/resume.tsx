@@ -94,6 +94,8 @@ const yearsAtJPMorgan = Math.floor(
 export const DATA: Resume = {
   name: "Steve McKinnon",
   url: "https://stevemckinnon.co.uk",
+  // The same site at its short address, which is the one the CV gives.
+  shortUrl: "https://steve.mn",
   location: "Glasgow, Scotland",
   description:
     "Senior Lead Front-End Developer at JPMorgan Chase. I build what other teams build with: component libraries, developer tooling and AI tools.",

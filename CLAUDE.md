@@ -66,7 +66,7 @@ Fonts, all local in `src/app/fonts/`: `--font-sans` (Atkinson Hyperlegible Next,
 
 Print output is `print-cv.tsx`, styled in the Paper block of `globals.css`. It keeps the look of the CV Steve made by hand in Pages: three colour blocks beside the name, grey headings, small capitals over each role, and Avenir Next and Helvetica Neue where the machine has them (the site's body font otherwise).
 
-`public/cv.pdf`, which `/api/cv` serves, is the home page printed to A4, so it says what `DATA` says. It does not rebuild itself: when `DATA` changes, print it again (in Chrome: Print, Save as PDF, headers and footers off) and replace the file. It carries no phone number, because the print CV is in the page's HTML.
+`public/cv.pdf`, which `/api/cv` serves, is the home page printed to A4, so it says what `DATA` says. It does not rebuild itself: when `DATA` changes, print it again (in Chrome: Print, Save as PDF, headers and footers off) and replace the file. It carries no phone number, because the print CV is in the page's HTML, and it gives the site by its short address, `DATA.shortUrl` (steve.mn), as the hand-made one did.
 
 ### The crew
 

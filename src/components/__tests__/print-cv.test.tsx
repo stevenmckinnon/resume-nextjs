@@ -19,14 +19,15 @@ describe("PrintCv", () => {
     );
   });
 
-  it("gives the email address and the site as links, and no phone number", () => {
+  it("gives the email address and the short address as links, and no phone number", () => {
     const { container } = render(<PrintCv />);
     expect(
       screen.getByRole("link", { name: DATA.contact.email }),
     ).toHaveAttribute("href", `mailto:${DATA.contact.email}`);
-    expect(
-      screen.getByRole("link", { name: "stevemckinnon.co.uk" }),
-    ).toHaveAttribute("href", DATA.url);
+    expect(screen.getByRole("link", { name: "steve.mn" })).toHaveAttribute(
+      "href",
+      DATA.shortUrl,
+    );
     expect(container.textContent).not.toMatch(/\+44|\b07\d{9}\b/);
   });
 

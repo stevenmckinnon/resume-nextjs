@@ -5,7 +5,7 @@ const GROUPS = [...new Set(DATA.skills.map((skill) => skill.group))];
 const bullets = (description: string | string[] | undefined) =>
   Array.isArray(description) ? description : description ? [description] : [];
 
-const SITE = DATA.url.replace("https://", "");
+const SITE = DATA.shortUrl.replace("https://", "");
 
 /** "September 2010" as "2010": a degree is dated by its years. */
 const year = (date: string) => date.split(" ").at(-1);
@@ -37,7 +37,7 @@ export const PrintCv = () => (
         <br />
         {DATA.location}
         <br />
-        <a href={DATA.url}>{SITE}</a>
+        <a href={DATA.shortUrl}>{SITE}</a>
       </address>
     </header>
 

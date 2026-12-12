@@ -1,201 +1,383 @@
-import { Contact } from "@/components/contact";
-import { GitHubActivity } from "@/components/github-activity";
-import { Hero } from "@/components/hero";
-import { OtherJob } from "@/components/other-job";
-import { ProjectIndex } from "@/components/project-index";
-import { ProjectPillar } from "@/components/project-pillar";
-import { ProjectTile } from "@/components/project-tile";
-import { Reveal } from "@/components/reveal";
-import { Rundown } from "@/components/rundown";
-import { SectionHeading } from "@/components/section-heading";
-import { SkillsSection } from "@/components/skills-section";
+import { Actor } from "@/components/crew/actor";
+import { Fluff, type DraftPiece } from "@/components/crew/fluff";
+import { pixelButton } from "@/components/crew/pixel-button";
+import { ProductCard } from "@/components/crew/product-card";
+import { Street } from "@/components/crew/street";
 import { DATA } from "@/data/resume";
-import type { Project } from "@/types/resume";
+import { calculateYearsOfExperience, cn } from "@/lib/utils";
+import type { Project, WorkExperience } from "@/types/resume";
+import Image from "next/image";
 
-const Column = ({ children }: { children: React.ReactNode }) => (
-  <div
-    data-fx-column
-    className="@container mx-auto w-full max-w-[1440px] px-4 md:px-10"
-  >
+const Wrap = ({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) => (
+  <div className={cn("mx-auto w-full max-w-[1160px] px-6", className)}>
     {children}
   </div>
 );
 
+const RoleLines = ({ lines }: { lines: string[] }) => (
+  <ul className="text-ink-2 marker:text-ink mt-1.5 list-[square] space-y-1 pl-5">
+    {lines.map((line) => (
+      <li key={line}>{line}</li>
+    ))}
+  </ul>
+);
+
+const HEADING =
+  "font-display text-[clamp(36px,5vw,64px)]/[0.98] font-extrabold tracking-[-0.03em] text-balance";
+const KICKER = "text-ink-2 mt-3.5 max-w-[58ch]";
+const SECTION = "scroll-mt-6 pt-24";
+
+const WORDS = [
+  "no",
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nine",
+  "ten",
+  "eleven",
+  "twelve",
+  "thirteen",
+  "fourteen",
+  "fifteen",
+  "sixteen",
+  "seventeen",
+  "eighteen",
+  "nineteen",
+  "twenty",
+];
+const inWords = (count: number) => WORDS[count] ?? String(count);
+
+// Counted when the module loads, as the summary in resume.tsx is: a date read
+// during render would make the page impossible to prerender.
+const YEARS = calculateYearsOfExperience("2014-06-30");
+
+/** "February 2024" as "Feb 2024". */
+const shortMonth = (value: string) =>
+  value.replace(/^([A-Za-z]{3})[a-z]*/, "$1");
+const yearOf = (value: string) => value.match(/\d{4}/)?.[0] ?? value;
+const bullets = (description: WorkExperience["description"]) =>
+  Array.isArray(description) ? description : description ? [description] : [];
+const host = (url: string) =>
+  url.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+
+/** The label on a card: the line of work it belongs to, or failing that where it runs. */
+const tagFor = (project: Project) =>
+  DATA.pillars.find((pillar) => pillar.id === project.pillar)?.name ??
+  project.platform?.replaceAll(" · ", ", ") ??
+  "Web";
+
 export default function Page() {
-  // Two tiers. A project that is the public side of a pillar gets an image
-  // tile in that pillar's row; everything else is a row in a compact list.
-  const projects: Project[] = [...(DATA.projects ?? [])];
-  const pillars = DATA.pillars.map((pillar) => ({
-    pillar,
-    projects: projects.filter((project) => project.pillar === pillar.id),
-  }));
-  const others = projects.filter((project) => !project.pillar);
-  const [lead, ...paragraphs] = DATA.summary.split("\n\n");
+  const [opening, , closing] = DATA.summary.split("\n\n");
+  const current = DATA.work[0];
+  const featured = DATA.projects.filter((project) => project.featured);
+  const others = DATA.projects.filter((project) => !project.featured);
+  const find = (name: string) =>
+    DATA.projects.find((project) => project.name === name);
+  const camera = DATA.otherWork.filter(
+    (job) => job.title === "Camera Operator",
+  );
+  const cameraLine = camera[0]?.description;
+  // "Live, no second take, ..." is the part worth saying large.
+  const [, live] =
+    typeof cameraLine === "string"
+      ? (cameraLine.match(/^[^.]+\.\s*(.+)$/) ?? [])
+      : [];
+
+  // The sentence the crab edits. Everything it leaves standing is backed up
+  // further down the page; everything it bins is the kind of thing that isn't.
+  const draft: DraftPiece[] = [
+    { text: "I'm a " },
+    { text: "passionate, ", fluff: true },
+    { text: "results-driven ", fluff: true },
+    { text: "front-end engineer" },
+    { text: " and thought leader", fluff: true },
+    { text: ` with ${inWords(YEARS)} years of ` },
+    { text: "leveraging synergies and ", fluff: true },
+    { text: "building what other teams build with" },
+    { text: ", wearing many hats", fluff: true },
+    { text: "." },
+  ];
 
   return (
-    <>
-      <Hero />
-
-      <Column>
-        <section
-          id="about"
-          aria-labelledby="about-heading"
-          className="short:mb-20 mb-24 flex flex-col gap-10 md:mb-40"
-        >
-          <Reveal>
-            <SectionHeading id="about-heading" title="About" />
-          </Reveal>
-
-          <div className="grid grid-cols-1 gap-x-16 gap-y-12 lg:grid-cols-12">
-            <Reveal className="flex flex-col gap-5 lg:col-span-6">
-              <p
-                data-fx="type contrast"
-                className="text-foreground text-2xl/snug font-semibold tracking-tight text-balance md:text-3xl/snug"
-              >
-                {lead}
+    <div className="text-lg/[1.55]">
+      <section aria-labelledby="hero-heading" className="pt-9">
+        <Wrap>
+          <div className="flex flex-wrap items-end justify-between gap-x-14 gap-y-7">
+            <h1
+              id="hero-heading"
+              className="font-display max-w-[11ch] flex-[999_1_520px] text-[clamp(46px,7vw,100px)]/[0.92] font-extrabold tracking-[-0.035em] text-balance"
+            >
+              I build what other teams build with.
+            </h1>
+            <div className="max-w-[400px] flex-[1_1_300px]">
+              <p className="text-xl/[1.45]">
+                I&apos;m Steve, a {current.title} at {current.company}.
+                Component libraries, developer tooling and AI tools. The snail
+                and the crab are mine too.
               </p>
-              {paragraphs.map((paragraph, index) => (
-                <p
-                  key={paragraph}
-                  className={`text-muted-foreground max-w-[60ch] text-lg/relaxed text-pretty ${index > 0 ? "short:hidden" : ""}`}
-                >
-                  {paragraph}
-                </p>
-              ))}
-            </Reveal>
-
-            <Reveal
-              order={1}
-              className="flex scroll-mt-24 flex-col gap-6 lg:col-span-6"
-            >
-              <section id="skills" aria-labelledby="skills-heading">
-                <h3
-                  id="skills-heading"
-                  className="text-foreground font-display mb-5 text-3xl font-bold tracking-tight md:text-4xl"
-                >
-                  Skills
-                </h3>
-                <SkillsSection />
-              </section>
-            </Reveal>
+              <div className="mt-5.5 flex flex-wrap gap-3.5">
+                <a href="#hello" className={pixelButton("hi")}>
+                  Say hello
+                </a>
+                <a href="#things" className={pixelButton()}>
+                  See what I made
+                </a>
+              </div>
+            </div>
           </div>
+        </Wrap>
+        <Street
+          snag={{ label: "Snag", href: find("Snag")?.website ?? "#things" }}
+          binMan={{
+            label: "Bin Man",
+            href: find("Bin Man")?.website ?? "#things",
+          }}
+        />
+      </section>
 
-          <Reveal order={2}>
-            <dl className="grid grid-cols-1 gap-x-10 gap-y-6 sm:grid-cols-3">
-              {DATA.highlights.map(({ value, label }) => (
-                <div key={label} className="flex flex-col gap-1">
-                  <dt className="text-muted-foreground max-w-[26ch] text-base/snug">
-                    {label}
-                  </dt>
-                  <dd className="text-foreground font-display order-first text-[clamp(3.5rem,9cqw,7.5rem)] leading-none font-bold tracking-[-0.025em] tabular-nums">
-                    {value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </Reveal>
-        </section>
+      <section id="fluff" aria-labelledby="fluff-heading" className={SECTION}>
+        <Wrap>
+          <h2 id="fluff-heading" className={HEADING}>
+            My CV, before the crew got to it.
+          </h2>
+          <Fluff draft={draft} />
+        </Wrap>
+      </section>
 
-        <section
-          id="work"
-          aria-labelledby="work-heading"
-          className="short:mb-20 mb-24 flex flex-col gap-10 md:mb-40"
-        >
-          <Reveal>
-            <SectionHeading
-              id="work-heading"
-              title="Experience"
-              kicker="Five roles, three companies, one recurring theme: the UI foundations other people build on."
-            />
-          </Reveal>
-
-          <Rundown />
-
-          <Reveal>
-            <section
-              id="education"
-              aria-labelledby="education-heading"
-              className="flex scroll-mt-24 flex-col gap-1 px-5 md:px-8"
-            >
-              <h3
-                id="education-heading"
-                className="text-muted-foreground text-base font-semibold"
+      <section id="work" aria-labelledby="work-heading" className={SECTION}>
+        <Wrap>
+          <h2 id="work-heading" className={HEADING}>
+            What&apos;s left is true.
+          </h2>
+          <p className={KICKER}>
+            The day job is behind a firewall, so there are no screenshots of it.
+            These are the figures I can give you.
+          </p>
+          <dl className="mt-10 grid grid-cols-[repeat(auto-fit,minmax(min(100%,250px),1fr))] gap-7">
+            {DATA.highlights.map(({ value, label }) => (
+              <div
+                key={label}
+                className="bg-card shadow-lift flex flex-col items-start px-6 pt-5.5 pb-6"
               >
-                Education
-              </h3>
-              {DATA.education.map((education) => (
-                <p
-                  key={education.school}
-                  className="text-foreground text-lg/snug"
-                >
-                  {education.degree},{" "}
-                  <a
-                    href={education.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-primary-accent font-semibold underline-offset-4 transition-colors hover:underline"
-                  >
-                    {education.school}
-                  </a>
-                  . {education.start} to {education.end}.
-                </p>
-              ))}
-            </section>
-          </Reveal>
-        </section>
-
-        <section
-          id="projects"
-          aria-labelledby="projects-heading"
-          className="short:mb-20 mb-24 md:mb-40"
-        >
-          <Reveal>
-            <SectionHeading
-              id="projects-heading"
-              title="Projects"
-              kicker="The day job is behind a firewall. These are the same three things, in the open."
-              className="short:mb-8 mb-10 md:mb-16"
-            />
-          </Reveal>
-
-          <div className="short:gap-12 flex flex-col gap-20 md:gap-28">
-            {pillars.map(({ pillar, projects }) => (
-              <ProjectPillar
-                key={pillar.id}
-                pillar={pillar}
-                projects={projects}
-              />
+                <dt className="mt-2.5 font-semibold">{label}</dt>
+                <dd className="font-display order-first text-[clamp(64px,7vw,96px)]/[0.9] font-extrabold tracking-[-0.04em]">
+                  {value}
+                </dd>
+                <dd className="border-stamp text-stamp font-code mt-3.5 -rotate-3 border-2 px-2 py-1.5 text-xs/none font-semibold tracking-[0.08em] uppercase">
+                  Checked
+                </dd>
+              </div>
+            ))}
+          </dl>
+          {/* Listed AI first in the data; here in the order the headline says them. */}
+          <div className="mt-14 grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-x-10 gap-y-3">
+            {[...DATA.pillars].reverse().map((pillar) => (
+              <div key={pillar.id}>
+                <h3 className="border-ink font-pixel mb-3 border-b-3 pb-2.5 text-lg/tight font-normal">
+                  {pillar.name}
+                </h3>
+                <p>{pillar.atWork}</p>
+              </div>
             ))}
           </div>
+        </Wrap>
+      </section>
 
-          {others.length > 0 && (
-            <>
-              <div className="short:hidden mt-20 md:mt-28">
-                <Reveal>
-                  <ProjectIndex projects={others} />
-                </Reveal>
+      <section id="things" aria-labelledby="things-heading" className={SECTION}>
+        <Wrap>
+          <h2 id="things-heading" className={HEADING}>
+            Things I made in my own time.
+          </h2>
+          <p className={KICKER}>
+            Three Mac apps on Homebrew, then an invoicing app and a media player
+            on the App Store.
+          </p>
+          <div className="mt-19 grid grid-cols-6 gap-x-8 gap-y-16">
+            {featured.map((project, index) => {
+              const lead = Boolean(project.scene);
+              const last = index === featured.length - 1;
+              return (
+                <ProductCard
+                  key={project.name}
+                  project={{
+                    name: project.name,
+                    // A project's standfirst is its one-sentence version, where it has one.
+                    description:
+                      project.details?.standfirst ?? project.description,
+                    website: project.website,
+                    linkLabel:
+                      project.linkLabel ?? `Open ${host(project.website)}`,
+                    image: project.image,
+                    imageAlt: project.imageAlt,
+                    imageFocus: project.imageFocus,
+                    scene: project.scene,
+                    install: project.install,
+                  }}
+                  tag={tagFor(project)}
+                  sitter={
+                    project.scene === "snag"
+                      ? "snail"
+                      : project.scene === "bin-man"
+                        ? "crab"
+                        : undefined
+                  }
+                  // The ones with demos stay the biggest things here; the rest lie on their sides.
+                  row={lead ? undefined : last ? "md" : "lg"}
+                  className={cn(
+                    "col-span-6 min-[800px]:col-span-3",
+                    lead && "min-[1140px]:col-span-2",
+                    !lead && last && "min-[800px]:max-[1139px]:col-span-6",
+                  )}
+                />
+              );
+            })}
+          </div>
+
+          <h3 className="font-pixel mt-16 text-lg/tight font-normal">
+            Also shipped
+          </h3>
+          <ul className="border-ink mt-3 border-b-3">
+            {others.map((project) => (
+              <li
+                key={project.name}
+                className="border-ink flex flex-wrap gap-x-8 gap-y-1 border-t-3 py-4"
+              >
+                <a
+                  href={project.website}
+                  {...(project.website.startsWith("/")
+                    ? {}
+                    : { target: "_blank", rel: "noopener noreferrer" })}
+                  className="font-display flex-[0_0_210px] text-xl/tight font-bold underline-offset-[3px]"
+                >
+                  {project.name}
+                </a>
+                <span className="text-ink-2 min-w-0 flex-[1_1_320px]">
+                  {project.description}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Wrap>
+      </section>
+
+      <section id="before" aria-labelledby="before-heading" className={SECTION}>
+        <Wrap>
+          <h2 id="before-heading" className={HEADING}>
+            Before this.
+          </h2>
+          <p className={KICKER}>
+            {opening} {closing}
+          </p>
+          <ol className="border-ink mt-9 border-b-3">
+            {DATA.work.map((role, index) => {
+              const [first, ...rest] = bullets(role.description);
+              return (
+                <li
+                  key={`${role.company}-${role.start}`}
+                  className="border-ink flex flex-wrap gap-x-8 gap-y-1 border-t-3 py-5"
+                >
+                  <p className="font-pixel basis-full pt-1 text-sm/[1.6] sm:basis-[210px]">
+                    {shortMonth(role.start)} to{" "}
+                    {role.end ? shortMonth(role.end) : "now"}
+                  </p>
+                  <div className="min-w-0 flex-[1_1_320px]">
+                    <h3 className="font-display text-2xl/tight font-bold tracking-[-0.01em]">
+                      {role.title}, {role.company}
+                    </h3>
+                    <p className="text-ink-2">{first}</p>
+                    {rest.length > 0 &&
+                      (index === 0 ? (
+                        // The role he is in now is given in full.
+                        <RoleLines lines={rest} />
+                      ) : (
+                        // The earlier ones are a line each until asked.
+                        <details className="mt-2">
+                          <summary className="font-pixel w-fit cursor-pointer py-1.5 text-[13px]/none underline underline-offset-[3px]">
+                            The rest
+                            <span className="sr-only">
+                              {" "}
+                              of {role.title}, {role.company}
+                            </span>
+                          </summary>
+                          <RoleLines lines={rest} />
+                        </details>
+                      ))}
+                  </div>
+                </li>
+              );
+            })}
+            {DATA.education.map((education) => (
+              <li
+                key={education.school}
+                className="border-ink flex flex-wrap gap-x-8 gap-y-1 border-t-3 py-5"
+              >
+                <p className="font-pixel basis-full pt-1 text-sm/[1.6] sm:basis-[210px]">
+                  {yearOf(education.start)} to {yearOf(education.end)}
+                </p>
+                <div className="min-w-0 flex-[1_1_320px]">
+                  <h3 className="font-display text-2xl/tight font-bold tracking-[-0.01em]">
+                    {education.degree}
+                  </h3>
+                  <p className="text-ink-2">{education.school}.</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </Wrap>
+      </section>
+
+      <section
+        id="evenings"
+        aria-labelledby="evenings-heading"
+        className={SECTION}
+      >
+        <Wrap>
+          <h2 id="evenings-heading" className={HEADING}>
+            Evenings and weekends.
+          </h2>
+          <div className="bg-night text-paper shadow-lift mt-11 flex flex-wrap items-stretch">
+            <div className="relative min-h-[320px] min-w-0 flex-[1_1_380px] sm:min-h-[460px]">
+              <Image
+                src="/wr-camera.jpg"
+                alt="Looking past a broadcast camera into a full arena, a wrestling ring lit below."
+                fill
+                sizes="(min-width: 800px) 560px, 92vw"
+                className="object-cover object-[50%_60%]"
+              />
+            </div>
+            <div className="flex min-w-0 flex-[1_1_340px] flex-col justify-between gap-7 px-9 py-10">
+              <p className="font-display text-[clamp(34px,4.4vw,60px)]/[0.98] font-extrabold tracking-[-0.03em]">
+                {live ?? "Live, no second take."}
+              </p>
+              <div className="flex items-end justify-between gap-5">
+                <p className="max-w-[26ch]">
+                  I&apos;m a broadcast camera operator for{" "}
+                  {camera
+                    .map((job) => job.shortName ?? job.company)
+                    .join(" and ")}
+                  .
+                </p>
+                <Actor
+                  who="steve"
+                  mood="camera"
+                  className="w-[110px] flex-none"
+                />
               </div>
-              {/* The short version has no list: the rest are names and
-                  sentences in the same three columns as the rows above. */}
-              <div className="short:grid mt-12 hidden grid-cols-1 gap-x-8 gap-y-6 md:grid-cols-2 lg:grid-cols-3">
-                {others.map((project) => (
-                  <ProjectTile key={project.name} project={project} />
-                ))}
-              </div>
-            </>
-          )}
-        </section>
-
-        <GitHubActivity />
-      </Column>
-
-      {/* Deliberately outside the column: this section runs edge to edge, which
-          it cannot do from inside a max-width container. */}
-      <OtherJob />
-
-      <Column>
-        <Contact />
-      </Column>
-    </>
+            </div>
+          </div>
+        </Wrap>
+      </section>
+    </div>
   );
 }

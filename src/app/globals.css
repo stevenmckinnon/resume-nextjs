@@ -198,6 +198,7 @@ html {
   --animate-orb-2: orb-2 30s ease-in-out infinite;
   --animate-orb-3: orb-3 20s ease-in-out infinite;
   --animate-blink: blink 1s step-end infinite;
+  --animate-thump: thump 220ms steps(3);
 }
 
 /* A hairline edge on photos and logos so they read as deliberate objects
@@ -246,6 +247,11 @@ html {
   html {
     @apply font-sans;
   }
+  /* One focus mark everywhere, thick enough to find on a pixel-drawn page. */
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
 }
 
 
@@ -254,21 +260,25 @@ html {
 */
 @theme inline {
   /* Mapped from the next/font loader variables set on <html> in layout.tsx.
-     These used to name DM Sans and Space Mono, neither of which the app loads,
-     so every utility fell through to the generic system fallback. */
+     Body in Atkinson Hyperlegible Next, headings in Bricolage Grotesque, labels
+     and buttons in Silkscreen, anything read as data in Martian Mono. */
   --font-sans:
-    var(--font-archivo), ui-sans-serif, system-ui, sans-serif,
-    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    var(--font-atkinson), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
+    "Noto Color Emoji";
   --font-display:
-    var(--font-archivo-narrow), var(--font-archivo), ui-sans-serif, sans-serif;
-  --font-mono: ui-monospace, monospace;
-  /* For anything the reader parses as data: endpoints, log timestamps and code
-     need columns that line up. */
+    var(--font-bricolage), ui-rounded, system-ui, sans-serif;
+  --font-pixel: var(--font-silkscreen), ui-monospace, Menlo, monospace;
+  /* For anything the reader parses as data: commands, endpoints, log
+     timestamps and code need columns that line up. */
   --font-code:
-    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono",
-    monospace;
+    var(--font-martian), ui-monospace, SFMono-Regular, "SF Mono", Menlo,
+    Consolas, monospace;
+  --font-mono:
+    var(--font-martian), ui-monospace, SFMono-Regular, "SF Mono", Menlo,
+    Consolas, monospace;
   --font-serif:
-    var(--font-archivo), ui-sans-serif, system-ui, sans-serif,
+    var(--font-atkinson), ui-sans-serif, system-ui, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
   /* Square. Rounded corners at one radius on every surface were the clearest
      sign this was built from a component kit; the site's references are
@@ -324,6 +334,25 @@ html {
   --color-foreground: var(--foreground);
   --color-background: var(--background);
   --color-image-outline: var(--image-outline);
+  /* The crew's own colours, shared with the two apps' sites. */
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-rule: var(--rule);
+  --color-hivis: var(--hivis);
+  --color-hivis-dim: var(--hivis-dim);
+  --color-council: var(--council);
+  --color-terra: var(--terra);
+  --color-night: var(--night);
+  --color-stamp: var(--stamp);
+  /* Borders are drawn as hard shadows three pixels thick, and a raised thing
+     sits on two more steps of the same, as on Bin Man's site. Nothing blurs. */
+  --shadow-px: 0 0 0 3px var(--ink);
+  --shadow-px-2: 0 0 0 2px var(--ink);
+  --shadow-lift:
+    0 0 0 3px var(--ink), 3px 3px 0 3px var(--ink), 6px 6px 0 3px var(--ink);
+  --shadow-lift-2: 0 0 0 2px var(--ink), 3px 3px 0 2px var(--ink);
   /* Additive throughout. This scale used to switch to multipliers at 2xl
      (*1.8, *2.2, *2.6), so the large sizes ballooned away from the base and
      every big surface read as over-rounded. Even 4px steps keep the whole
@@ -332,9 +361,7 @@ html {
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --font-heading:
-    var(--font-archivo), ui-sans-serif, system-ui, sans-serif,
-    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-heading: var(--font-bricolage), ui-rounded, system-ui, sans-serif;
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
@@ -345,138 +372,85 @@ html {
 */
 
 :root {
-  /* Every neutral carries a low warm chroma (hue ~45–60) rather than being
-     pure `oklch(L 0 0)`. Below about 0.012 nobody names it as a colour, but
-     dead-neutral grey is the single clearest tell of an untouched default
-     palette — and it was why `--secondary`, `--muted` and `--accent` were
-     mutually indistinguishable, and why two of the three background orbs
-     were painting grey on grey. */
-  --card: oklch(1 0.002 60);
-  --card-foreground: oklch(0.17 0.008 45);
-  --popover: oklch(1 0.002 60);
-  --popover-foreground: oklch(0.17 0.008 45);
-  /* Desaturated from chroma 0.213, which computed to rgb(193,0,7) — a green
-     channel of zero and 100% HSL saturation. That is the value the eye reads
-     as an alert rather than a brand. Hue also pulled from 27.5 to 22, deeper
-     and less orange, to open a gap against --destructive below: the two used
-     to sit 38 RGB units apart, so a form error and a section rule were the
-     same colour. Brand is now the deeper, quieter red; errors stay bright. */
-  --primary: oklch(0.505 0.17 22);
-  --primary-foreground: oklch(0.971 0.013 17.38);
-  /* `--primary` is the solid fill (buttons, chips). `--primary-accent` is the
-     same brand red used AS FOREGROUND on a page or card surface. They are
-     separate because one value cannot serve both on a dark background: dark
-     enough for near-white button text to pass AA is far too dark to read as
-     text itself. On white the fill is already 6.4:1, so light mode shares it. */
-  --primary-accent: var(--primary);
-  /* A lit tally lamp: brighter than the brand fill, because it is a light. Only
-     ever a small dot or the playhead, and always beside a word that says the
-     same thing, so nothing depends on seeing red. */
-  --tally: oklch(0.56 0.2 25);
-  /* Confirmation text and icons on a light surface. About 6:1 on --secondary.
-     Always paired with a tick and a changed word, so nothing depends on green. */
-  --success: oklch(0.45 0.12 150);
-  --secondary: oklch(0.96 0.006 60);
-  --secondary-foreground: oklch(0.24 0.008 45);
-  --muted: oklch(0.965 0.005 60);
-  /* Lifted off oklch(0.556 0 0), which measured 4.74:1 on the page — nominally
-     AA, but with no headroom at all, so every `/70` and `/80` modifier the app
-     applied to it dropped to 2.7–3.2:1. At 0.50 an `/80` still clears 4.5:1. */
-  --muted-foreground: oklch(0.5 0.012 45);
-  --accent: oklch(0.94 0.01 60);
-  --accent-foreground: oklch(0.22 0.008 45);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.9 0.006 60);
-  --input: oklch(0.93 0.005 60);
-  /* The brand red, not a grey. A neutral focus ring sitting on a neutral
-     border is the least visible option on offer. */
-  --ring: oklch(0.505 0.17 22);
+  /* One visual world, shared with the two apps: speech-bubble paper and ink,
+     hi-vis yellow, council green, terracotta and a night-sky navy. There is one
+     theme. Text colours are measured against the paper: ink is 14.4:1, ink-2
+     7.9:1, the stamp green 5:1 and terracotta 5.4:1. Hi-vis is only ever a fill
+     under ink (12.2:1), never a text colour. */
+  --paper: #fff8e7;
+  --paper-2: #f6ead0;
+  --ink: #24252b;
+  --ink-2: #4b4d56;
+  --rule: #e4d6b6;
+  --hivis: #cded33;
+  --hivis-dim: #b9d61f;
+  --council: #2f7d5b;
+  --terra: #b4432a;
+  --night: #111942;
+  --stamp: #1e7a47;
+
+  color-scheme: light;
+
+  /* The component kit's names, mapped onto the same few colours. */
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: #fffdf7;
+  --card-foreground: var(--ink);
+  --popover: #fffdf7;
+  --popover-foreground: var(--ink);
+  /* `--primary` is a fill, hi-vis under ink. `--primary-accent` is the colour
+     for an accent used AS TEXT on paper, which hi-vis can never be. */
+  --primary: var(--hivis);
+  --primary-foreground: var(--ink);
+  --primary-accent: var(--stamp);
+  --tally: #db332e;
+  --success: var(--stamp);
+  --secondary: var(--paper-2);
+  --secondary-foreground: var(--ink);
+  --muted: var(--paper-2);
+  --muted-foreground: var(--ink-2);
+  --accent: var(--paper-2);
+  --accent-foreground: var(--ink);
+  --destructive: var(--terra);
+  --destructive-foreground: #ffffff;
+  --border: var(--rule);
+  /* A field's edge has to be findable: 7.9:1 on paper. */
+  --input: var(--ink-2);
+  /* 5.9:1 on paper. On the ink footer the focus outline is hi-vis instead. */
+  --ring: #1d5fbf;
   --radius: 0rem;
   --letter-spacing: normal;
   --spacing: 0.25rem;
-  /* Pure black. A tinted neutral picks up the surface colour behind it and
-     reads as dirt on the image edge. */
-  --image-outline: oklch(0 0 0 / 0.1);
-  /* Two layers each: a tight contact shadow that grounds the element, and a
-     wide ambient one that gives it height. The previous scale opened with
-     three `0 0 0 0` entries that rendered literally nothing — including
-     `--shadow-2xl`, the largest step — and capped the rest at 5% opacity,
-     which is below the perceptual floor. */
-  --shadow-2xs: 0 1px 1px oklch(0.2 0.02 45 / 0.04);
-  --shadow-xs: 0 1px 2px oklch(0.2 0.02 45 / 0.05);
-  --shadow-sm:
-    0 1px 2px oklch(0.2 0.02 45 / 0.05), 0 2px 4px oklch(0.2 0.02 45 / 0.04);
-  --shadow:
-    0 1px 2px oklch(0.2 0.02 45 / 0.05), 0 3px 6px oklch(0.2 0.02 45 / 0.05);
-  --shadow-md:
-    0 2px 4px oklch(0.2 0.02 45 / 0.05), 0 6px 12px oklch(0.2 0.02 45 / 0.06);
-  --shadow-lg:
-    0 4px 8px oklch(0.2 0.02 45 / 0.05), 0 12px 24px oklch(0.2 0.02 45 / 0.08);
-  --shadow-xl:
-    0 8px 16px oklch(0.2 0.02 45 / 0.06), 0 24px 48px oklch(0.2 0.02 45 / 0.1);
+  --image-outline: rgb(36 37 43 / 0.16);
+  /* The kit's soft shadows, for the few kit components still in use. The
+     page's own surfaces use the hard pixel shadows in the theme block. */
+  --shadow-2xs: 0 1px 1px rgb(36 37 43 / 0.04);
+  --shadow-xs: 0 1px 2px rgb(36 37 43 / 0.05);
+  --shadow-sm: 0 1px 2px rgb(36 37 43 / 0.05), 0 2px 4px rgb(36 37 43 / 0.04);
+  --shadow: 0 1px 2px rgb(36 37 43 / 0.05), 0 3px 6px rgb(36 37 43 / 0.05);
+  --shadow-md: 0 2px 4px rgb(36 37 43 / 0.05), 0 6px 12px rgb(36 37 43 / 0.06);
+  --shadow-lg: 0 4px 8px rgb(36 37 43 / 0.05), 0 12px 24px rgb(36 37 43 / 0.08);
+  --shadow-xl: 0 8px 16px rgb(36 37 43 / 0.06), 0 24px 48px rgb(36 37 43 / 0.1);
   --shadow-2xl:
-    0 16px 32px oklch(0.2 0.02 45 / 0.08),
-    0 40px 80px oklch(0.2 0.02 45 / 0.14);
+    0 16px 32px rgb(36 37 43 / 0.08), 0 40px 80px rgb(36 37 43 / 0.14);
   --tracking-normal: normal;
-  --background: oklch(0.993 0.003 60);
-  --foreground: oklch(0.17 0.008 45);
 }
 
-/*
-  ---break---
-*/
+/* ---- The crew ---- */
 
-.dark {
-  /* Same low warm chroma as light mode, so a theme switch changes the
-     lightness of the page and not its temperature. */
-  --background: oklch(0.145 0.004 45);
-  --foreground: oklch(0.985 0.003 60);
-  --card: oklch(0.195 0.005 45);
-  --card-foreground: oklch(0.985 0.003 60);
-  --popover: oklch(0.195 0.005 45);
-  --popover-foreground: oklch(0.985 0.003 60);
-  /* Lifted from oklch(0.444 …), which sat at 2.4:1 against the page and read as
-     near-maroon. 3.5:1 clears the 3:1 bar for a UI component boundary, and the
-     near-white label on it is 5.1:1. */
-  --primary: oklch(0.54 0.17 22);
-  --primary-foreground: oklch(0.971 0.013 17.38);
-  /* 5.4:1 on --background and 4.9:1 on --card. The fill above is 3.5:1, still
-     too low for text, which is why the two are separate tokens. */
-  --primary-accent: oklch(0.64 0.155 22);
-  --tally: oklch(0.66 0.2 25);
-  /* About 7:1 on --secondary in dark mode. */
-  --success: oklch(0.8 0.16 150);
-  --secondary: oklch(0.27 0.008 45);
-  --secondary-foreground: oklch(0.985 0.003 60);
-  --muted: oklch(0.26 0.006 45);
-  /* Lifted off oklch(0.708 0 0) for the same reason as light mode: the old
-     value left a `/50` modifier at 2.7:1. */
-  --muted-foreground: oklch(0.72 0.01 45);
-  --accent: oklch(0.3 0.01 45);
-  --accent-foreground: oklch(0.985 0.003 60);
-  --destructive: oklch(0.83 0.15 28);
-  --destructive-foreground: oklch(0 0 0);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.64 0.155 22);
-  /* Must match the light-mode value: a theme switch should recolour the page,
-     not reshape every card, button and avatar on it. */
-  --radius: 0rem;
-  --letter-spacing: normal;
-  --spacing: 0.25rem;
-  --image-outline: oklch(1 0 0 / 0.1);
-  /* Pure black at much higher opacity than light mode. The old scale reused
-     the light-mode `#1a1a1a` here, which is a near-black shadow cast onto a
-     near-black page — dark mode had no elevation language at all. */
-  --shadow-2xs: 0 1px 1px oklch(0 0 0 / 0.2);
-  --shadow-xs: 0 1px 2px oklch(0 0 0 / 0.25);
-  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.3), 0 2px 4px oklch(0 0 0 / 0.25);
-  --shadow: 0 1px 2px oklch(0 0 0 / 0.3), 0 3px 6px oklch(0 0 0 / 0.3);
-  --shadow-md: 0 2px 4px oklch(0 0 0 / 0.3), 0 6px 12px oklch(0 0 0 / 0.35);
-  --shadow-lg: 0 4px 8px oklch(0 0 0 / 0.3), 0 12px 24px oklch(0 0 0 / 0.4);
-  --shadow-xl: 0 8px 16px oklch(0 0 0 / 0.35), 0 24px 48px oklch(0 0 0 / 0.45);
-  --shadow-2xl: 0 16px 32px oklch(0 0 0 / 0.4), 0 40px 80px oklch(0 0 0 / 0.55);
+/* Sprites are drawn one canvas pixel to a cell and scaled up by the browser. */
+canvas[data-pixel] {
+  image-rendering: pixelated;
+}
+
+/* The stamp lands. Stepped, like everything else that moves here. */
+@keyframes thump {
+  from {
+    transform: rotate(-7deg) scale(1.8);
+  }
+  to {
+    transform: rotate(-7deg) scale(1);
+  }
 }
 
 /*

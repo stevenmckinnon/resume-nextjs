@@ -140,20 +140,33 @@ export type Project = {
   platform?: string;
   /**
    * Which of the three things Steve works on this is the public version of.
-   * A project with a pillar gets an image tile in that pillar's row. One
-   * without is a row under Also shipped, so a new side project lands there by
-   * default and the tile grid stops growing.
+   * It is the label on the project's card.
    */
   pillar?: PillarId;
+  /**
+   * Gets a card with its picture on the home page, in the order the projects
+   * are listed. One without is a line under Also shipped, so a new side
+   * project lands there by default and the cards stop multiplying.
+   */
+  featured?: boolean;
+  /** The command that installs it, offered with a copy button on its card. */
+  install?: string;
+  /** What the picture shows, for anyone who cannot see it. */
+  imageAlt?: string;
+  /**
+   * Which part of the picture to keep when its frame is a different shape, as
+   * a CSS `object-position`. Defaults to the top.
+   */
+  imageFocus?: string;
   defaultExpanded: boolean;
   logoUrl?: string;
   icon?: string;
   tags?: (keyof typeof iconMap)[];
   image?: string;
   /**
-   * A demo that plays in the tile, ported from the product's own site. The
-   * `image` stays as its poster: what shows before the scene loads, with
-   * reduced motion, and in the dialog.
+   * A demo that plays on the card, ported from the product's own site. The
+   * `image` stays as its poster: what shows before the scene loads and with
+   * reduced motion.
    */
   scene?: "dashbar" | "bin-man" | "snag";
   /**

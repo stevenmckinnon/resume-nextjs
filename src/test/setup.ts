@@ -18,6 +18,11 @@ Object.defineProperty(window, 'matchMedia', {
   })),
 });
 
+// jsdom has no canvas. The sprites are decoration and every component that
+// draws one carries on without a context, so "no context" is the honest stub.
+HTMLCanvasElement.prototype.getContext = (() =>
+  null) as typeof HTMLCanvasElement.prototype.getContext;
+
 // Automatically cleanup after each test
 afterEach(() => {
   cleanup();

@@ -1,0 +1,50 @@
+"use client";
+
+import { useRef, useState } from "react";
+
+/**
+ * An install command and the button that copies it. If the clipboard says no,
+ * the command is selected instead, so Ctrl or Cmd and C still does it.
+ */
+export function CopyCommand({ command }: { command: string }) {
+  const code = useRef<HTMLElement>(null);
+  const [label, setLabel] = useState("Copy");
+
+  const flash = (next: string) => {
+    setLabel(next);
+    window.setTimeout(() => setLabel("Copy"), 1600);
+  };
+  const select = () => {
+    if (code.current) window.getSelection()?.selectAllChildren(code.current);
+    flash("Selected");
+  };
+  const copy = () => {
+    try {
+      navigator.clipboard
+        .writeText(command)
+        .then(() => flash("Copied"), select);
+    } catch {
+      select();
+    }
+  };
+
+  return (
+    <div className="bg-ink shadow-px-2 flex items-stretch">
+      <code
+        ref={code}
+        className="font-code text-paper min-w-0 flex-1 p-3 text-[11.5px]/[1.6] wrap-anywhere"
+      >
+        {command}
+      </code>
+      <button
+        type="button"
+        data-needs-js
+        onClick={copy}
+        aria-label={label === "Copy" ? `Copy the command: ${command}` : label}
+        className="bg-hivis font-pixel text-ink hover:bg-hivis-dim min-w-16 flex-none cursor-pointer px-3 text-[13px]/none"
+      >
+        {label}
+      </button>
+    </div>
+  );
+}

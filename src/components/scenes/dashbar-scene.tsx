@@ -4,7 +4,6 @@
 import type { Act } from "@/stageshow/kit/act";
 import { Stage } from "@/stageshow/kit/stage";
 import { ArrowUpRight } from "lucide-react";
-import { useTheme } from "next-themes";
 import {
   Chevron,
   Glyph,
@@ -132,8 +131,6 @@ const TodayRow = ({ tokens, cost }: { tokens: string; cost: string }) => (
 );
 
 export default function DashbarScene() {
-  const { resolvedTheme } = useTheme();
-
   return (
     <div className="scene-dashbar" aria-hidden="true">
       <Stage
@@ -144,7 +141,8 @@ export default function DashbarScene() {
         script={script}
         play="hover"
         fill
-        theme={resolvedTheme === "light" ? "light" : "dark"}
+        // The site has one theme, cream paper. The panel is Dashbar's dark one, which stands out on it.
+        theme="dark"
         greys="cool"
         className="fd"
       >

@@ -16,8 +16,8 @@
   --tape: #5cadff;
   --sample-bg: #f2f5ed;
   --sample-ink: #1a2920;
-  --display: var(--snag-display), ui-rounded, system-ui, sans-serif;
-  --form: var(--snag-form), ui-monospace, "SF Mono", monospace;
+  --display: var(--font-bricolage), ui-rounded, system-ui, sans-serif;
+  --form: var(--font-martian), ui-monospace, "SF Mono", monospace;
   --slap: cubic-bezier(0.2, 1.5, 0.4, 1);
   --settle: cubic-bezier(0.2, 0.8, 0.2, 1);
 

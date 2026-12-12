@@ -259,21 +259,9 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
     },
   ],
   projects: [
-    // Pillar order, then everything else. A project with a `pillar` gets an
-    // image tile in that pillar's row; one without is a line under Also shipped.
-    {
-      name: "Dashbar",
-      description:
-        "A Mac menu bar app that shows which Claude Code and Codex agents are working, how much of your plan is left, and which dev servers are sitting idle. Signed, notarised and on Homebrew.",
-      website: "https://usedashbar.com",
-      github: "https://github.com/stevenmckinnon/dashbar",
-      platform: "macOS",
-      pillar: "ai",
-      defaultExpanded: true,
-      tags: ["swift", "swiftui", "claude"],
-      image: "/dashbar-demo.png",
-      scene: "dashbar",
-    },
+    // The order here is the order on the page. The `featured` ones get a card:
+    // the three Mac apps, which play their own demos, then Caley and Marquee
+    // TV. Everything else is a line under Also shipped.
     {
       name: "Snag",
       description:
@@ -286,6 +274,9 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       tags: ["swift", "swiftui", "claude"],
       image: "/snag-demo.png",
       scene: "snag",
+      featured: true,
+      install: "brew install --cask stevenmckinnon/tap/snag",
+      imageAlt: "Snag's snail beside a signed-off snag list.",
     },
     {
       name: "Bin Man",
@@ -299,6 +290,71 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       tags: ["swift", "swiftui", "claude"],
       image: "/binman-demo.png",
       scene: "bin-man",
+      featured: true,
+      install: "brew install --cask stevenmckinnon/tap/bin-man",
+      imageAlt: "Bin Man's street, with the crab beside a row of bins.",
+    },
+    {
+      name: "Dashbar",
+      description:
+        "A Mac menu bar app that shows which Claude Code and Codex agents are working, how much of your plan is left, and which dev servers are sitting idle. Signed, notarised and on Homebrew.",
+      website: "https://usedashbar.com",
+      github: "https://github.com/stevenmckinnon/dashbar",
+      platform: "macOS",
+      pillar: "ai",
+      defaultExpanded: true,
+      tags: ["swift", "swiftui", "claude"],
+      image: "/dashbar-demo.png",
+      scene: "dashbar",
+      featured: true,
+      install: "brew install --cask stevenmckinnon/tap/dashbar",
+      imageAlt: "Dashbar's overview window and menu bar panel.",
+    },
+    {
+      name: "Caley",
+      description: `Invoicing app built with Next.js, Prisma, and Better Auth. Sends automated emails through Resend and tracks payments with real-time analytics.`,
+      website: "https://caley.app",
+      github: "https://github.com/stevenmckinnon/invoice-app",
+      platform: "Web",
+      defaultExpanded: true,
+      logoUrl: "/caley-logo.svg",
+      tags: [
+        "nextjs",
+        "typescript",
+        "tailwindcss",
+        "betterauth",
+        "postgresql",
+        "vercel",
+        "shadcn",
+        "claude",
+      ],
+      image: "/caley-demo.png",
+      featured: true,
+      imageAlt: "Caley's dashboard on a phone, with invoices and what has been paid.",
+      imageFocus: "left top",
+      // Only `standfirst` is filled in. `role`, `year` and `sections` need
+      // writing rather than deriving; each block is skipped while its field is
+      // absent, so the dialog is short right now rather than padded.
+      details: {
+        standfirst:
+          "An invoicing app built on Next.js and Prisma. It issues invoices, chases them by email through Resend, and tracks what has actually been paid.",
+      },
+    },
+    {
+      // Lead with what it is to the person using it. The App Store subtitle
+      // says "IPTV player", which is right for store search and the wrong
+      // first word on a CV.
+      name: "Marquee TV",
+      description:
+        "A media player for your own playlists on iPhone, iPad and Apple TV. Turns M3U files and Xtream logins into a browsable library of live TV, films and series, with search, a TV guide, Continue Watching and the Apple TV Top Shelf.",
+      website: "https://apps.apple.com/gb/app/marquee-tv/id6832108013",
+      linkLabel: "App Store",
+      platform: "iPhone · iPad · Apple TV",
+      defaultExpanded: true,
+      tags: ["swift", "swiftui", "sqlite"],
+      image: "/marquee-demo.png",
+      featured: true,
+      imageAlt: "Marquee TV's library of films and series.",
     },
     {
       name: "Log Dumper",
@@ -327,7 +383,7 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       // and by agents over MCP, where "this" points at nothing.
       name: "stevemckinnon.co.uk",
       description:
-        "This portfolio. Its Foundations view draws the page's landmarks, type, contrast and tab order from the live document, and the site doubles as an MCP server. The source is public.",
+        "This portfolio. A pixel street with the snail from Snag and the crab from Bin Man on it, drawn by the same sprite code as their apps, and the site doubles as an MCP server. The source is public.",
       website: "https://github.com/stevenmckinnon/resume-nextjs",
       linkLabel: "Source",
       platform: "Web",
@@ -335,47 +391,6 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       defaultExpanded: true,
       tags: ["nextjs", "typescript", "tailwindcss"],
       image: "/site-demo.png",
-    },
-    {
-      name: "Caley",
-      description: `Invoicing app built with Next.js, Prisma, and Better Auth. Sends automated emails through Resend and tracks payments with real-time analytics.`,
-      website: "https://caley.app",
-      github: "https://github.com/stevenmckinnon/invoice-app",
-      platform: "Web",
-      defaultExpanded: true,
-      logoUrl: "/caley-logo.svg",
-      tags: [
-        "nextjs",
-        "typescript",
-        "tailwindcss",
-        "betterauth",
-        "postgresql",
-        "vercel",
-        "shadcn",
-        "claude",
-      ],
-      image: "/caley-demo.png",
-      // Only `standfirst` is filled in. `role`, `year` and `sections` need
-      // writing rather than deriving; each block is skipped while its field is
-      // absent, so the dialog is short right now rather than padded.
-      details: {
-        standfirst:
-          "An invoicing app built on Next.js and Prisma. It issues invoices, chases them by email through Resend, and tracks what has actually been paid.",
-      },
-    },
-    {
-      // Lead with what it is to the person using it. The App Store subtitle
-      // says "IPTV player", which is right for store search and the wrong
-      // first word on a CV.
-      name: "Marquee TV",
-      description:
-        "A media player for your own playlists on iPhone, iPad and Apple TV. Turns M3U files and Xtream logins into a browsable library of live TV, films and series, with search, a TV guide, Continue Watching and the Apple TV Top Shelf.",
-      website: "https://apps.apple.com/gb/app/marquee-tv/id6832108013",
-      linkLabel: "App Store",
-      platform: "iPhone · iPad · Apple TV",
-      defaultExpanded: true,
-      tags: ["swift", "swiftui", "sqlite"],
-      image: "/marquee-demo.png",
     },
     {
       name: "CareerWealth",

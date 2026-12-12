@@ -4,7 +4,6 @@
 import type { Act } from "@/stageshow/kit/act";
 import { useReducedMotion } from "@/stageshow/kit/reduced-motion";
 import { Stage } from "@/stageshow/kit/stage";
-import localFont from "next/font/local";
 import { SnailSprite } from "./snag/snail-sprite";
 import type { Mood } from "./snag/snail";
 import "./snag/snag-scene.css";
@@ -16,10 +15,7 @@ import "./snag/snag-scene.css";
 // One beat: he has a look, the fault gets its sticker and its line on the snag list, the agent fixes it, he
 // looks again and ticks it off, and the list is signed off. It rests on that last frame.
 
-// Snag's two typefaces, self-hosted as the root layout's are (latin subset, weight axis only, SIL Open Font
-// License: the licences sit beside the files). They load when the scene first draws, not with the page.
-const display = localFont({ src: "./snag/BricolageGrotesque-latin.woff2", weight: "200 800", variable: "--snag-display", display: "swap", preload: false });
-const form = localFont({ src: "./snag/MartianMono-latin.woff2", weight: "100 800", variable: "--snag-form", display: "swap", preload: false });
+// Snag's two typefaces are the page's own display and code faces, loaded once by the root layout.
 
 type Phase = "looking" | "found" | "fixing" | "fixed" | "signed";
 /** `live` is true only while the script runs: the slap, the stamp and the snail's steps wait for it. */
@@ -57,7 +53,7 @@ const Tick = () => (
 export default function SnagScene() {
   const reduced = useReducedMotion();
   return (
-    <div className={`scene-snag ${display.variable} ${form.variable}`} aria-hidden="true">
+    <div className="scene-snag" aria-hidden="true">
       <Stage width={W} height={H} initial={POSTER} poster={POSTER} script={script} play="hover" fill theme="dark" className="sg">
         {(s) => {
           const found = reached(s.phase, "found");

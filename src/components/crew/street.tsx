@@ -1,0 +1,338 @@
+"use client";
+
+import {
+  crabGreeting,
+  glasgowNow,
+  greeting,
+  sceneFor,
+  type GlasgowNow,
+  type Link,
+  type Scene,
+} from "@/lib/glasgow";
+import { cn } from "@/lib/utils";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { currentTick, isStill, onTick } from "./clock";
+import {
+  STREET_ROWS,
+  drawStreet,
+  layoutStreet,
+  newCast,
+  stepCrab,
+  stepSnail,
+  type Box,
+  type StreetLayout,
+  type Who,
+} from "./street-art";
+
+type Line = { who: Who; text: string; link?: Link };
+
+const DAYTIME: Scene = { sky: "day", job: "desk", asleep: false };
+const EVENING: Scene = { sky: "night", job: "camera", asleep: false };
+const HELLO: Line = { who: "steve", text: "Hello. Have a look round." };
+const DAY_JOB: Link = { label: "The day job", href: "#work" };
+
+// Read once per visit, after the page has loaded: the server rendered this page
+// at some other hour, so the first paint says a plain hello and the clock is
+// only consulted in the browser.
+let clock: GlasgowNow | null = null;
+const readClock = () => (clock ??= glasgowNow(new Date()));
+const noClock = () => null;
+const never = () => () => {};
+
+const STEVE_LINES = [
+  "I lead eight engineers. Twenty-plus applications ship on what we build.",
+  "The snail checks screens. The crab empties bins. I made both.",
+];
+
+/**
+ * The street across the top of the page. Steve stands outside the site office
+ * doing whatever he is probably doing at this hour in Glasgow, with the snail
+ * from Snag and the crab from Bin Man. Each of them says something when
+ * clicked, and the switch shows the other half of his week.
+ *
+ * The canvas is a picture with a text alternative; the three buttons laid over
+ * it and the speech bubble are ordinary elements, so it all works from the
+ * keyboard and is read out.
+ */
+export function Street({
+  snag,
+  binMan,
+}: {
+  /** Where the snail and the crab send you. */
+  snag: Link;
+  binMan: Link;
+}) {
+  const root = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const bubble = useRef<HTMLParagraphElement>(null);
+  const steveHit = useRef<HTMLButtonElement>(null);
+  const snailHit = useRef<HTMLButtonElement>(null);
+  const crabHit = useRef<HTMLButtonElement>(null);
+
+  const cast = useRef(newCast());
+  const layout = useRef<StreetLayout | null>(null);
+  const boxes = useRef<Record<Who, Box> | null>(null);
+  const steveLine = useRef(0);
+
+  const now = useSyncExternalStore(never, readClock, noClock);
+  // What the visitor chose, once they have chosen. Until then, the clock.
+  const [chosen, setChosen] = useState<Scene | null>(null);
+  const [said, setSaid] = useState<Line | null>(null);
+  const byTheClock = useMemo(
+    () => ({
+      scene: now ? sceneFor(now) : DAYTIME,
+      line: now ? { who: "steve" as const, text: greeting(now) } : HELLO,
+    }),
+    [now],
+  );
+  const scene = chosen ?? byTheClock.scene;
+  const line = said ?? byTheClock.line;
+
+  // What the drawing reads, since it runs on the clock and not on a render.
+  const sceneNow = useRef(scene);
+  const speaker = useRef(line.who);
+
+  /** Puts the bubble over whoever is speaking, its tail above their head. */
+  const placeBubble = useCallback(() => {
+    const street = root.current;
+    const sheet = canvas.current;
+    const say = bubble.current;
+    const where = boxes.current?.[speaker.current];
+    if (!street || !sheet || !say || !where || !layout.current) return;
+    const { cell } = layout.current;
+    const [x, y, width] = where;
+    const centre = (x + width / 2) * cell;
+    const top = sheet.offsetTop + y * cell;
+    const left = Math.max(
+      12,
+      Math.min(centre - 46, street.clientWidth - say.offsetWidth - 18),
+    );
+    say.style.left = `${left}px`;
+    say.style.bottom = `${street.clientHeight - top + 18}px`;
+    say.style.setProperty(
+      "--tail",
+      `${Math.max(14, Math.min(centre - left - 6, say.offsetWidth - 30))}px`,
+    );
+  }, []);
+
+  /** Draws one frame and moves the buttons to where the three now stand. */
+  const draw = useCallback(
+    (tick: number) => {
+      const sheet = canvas.current;
+      const pen = sheet?.getContext("2d");
+      if (!sheet || !pen || !layout.current) return;
+      const { cell } = layout.current;
+      boxes.current = drawStreet(pen, {
+        layout: layout.current,
+        cast: cast.current,
+        scene: sceneNow.current,
+        tick,
+        still: isStill(),
+      });
+      const hits = {
+        steve: steveHit.current,
+        snail: snailHit.current,
+        crab: crabHit.current,
+      };
+      for (const who of ["steve", "snail", "crab"] as const) {
+        const hit = hits[who];
+        if (!hit) continue;
+        const [x, y, width, height] = boxes.current[who];
+        hit.style.left = `${x * cell}px`;
+        hit.style.top = `${sheet.offsetTop + y * cell}px`;
+        hit.style.width = `${width * cell}px`;
+        hit.style.height = `${height * cell}px`;
+      }
+      // The snail and the crab walk about, so their bubble walks with them.
+      if (speaker.current !== "steve") placeBubble();
+    },
+    [placeBubble],
+  );
+
+  useEffect(() => {
+    const street = root.current;
+    const sheet = canvas.current;
+    if (!street || !sheet) return;
+    const fit = () => {
+      const next = layoutStreet(street.clientWidth, cast.current);
+      layout.current = next;
+      sheet.width = next.columns;
+      sheet.height = STREET_ROWS;
+      sheet.style.width = `${next.columns * next.cell}px`;
+      sheet.style.height = `${STREET_ROWS * next.cell}px`;
+      draw(currentTick());
+      placeBubble();
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    void document.fonts?.ready.then(placeBubble);
+    const stop = onTick((tick) => {
+      if (layout.current) {
+        stepSnail(cast.current, layout.current, tick);
+        stepCrab(cast.current, layout.current, tick);
+      }
+      draw(tick);
+    });
+    return () => {
+      window.removeEventListener("resize", fit);
+      stop();
+    };
+  }, [draw, placeBubble]);
+
+  // A new scene or a new line is drawn straight away, not on the next tick.
+  useLayoutEffect(() => {
+    sceneNow.current = scene;
+    speaker.current = line.who;
+    draw(currentTick());
+    placeBubble();
+  }, [scene, line, draw, placeBubble]);
+
+  const askSteve = () => {
+    cast.current.steve.waveUntil = currentTick() + 16;
+    const lines = [now ? greeting(now) : HELLO.text, ...STEVE_LINES];
+    steveLine.current = (steveLine.current + 1) % lines.length;
+    setSaid({ who: "steve", text: lines[steveLine.current], link: DAY_JOB });
+  };
+  const askSnail = () => {
+    if (layout.current?.wide) {
+      const tick = currentTick();
+      Object.assign(cast.current.snail, {
+        mood: "looking",
+        began: tick,
+        until: tick + 40,
+      });
+    }
+    setSaid({
+      who: "snail",
+      text: "Show me round and I'll tell you what I'd send back.",
+      link: snag,
+    });
+  };
+  const askCrab = () => {
+    cast.current.crab.waveUntil = currentTick() + 24;
+    setSaid({
+      who: "crab",
+      text: crabGreeting(now ?? { day: "Monday", hour: 12 }),
+      link: binMan,
+    });
+  };
+  const showDay = () => {
+    setChosen(DAYTIME);
+    setSaid({
+      who: "steve",
+      text: "Weekdays I'm at JPMorgan Chase: component libraries, developer tooling and AI tools.",
+      link: DAY_JOB,
+    });
+  };
+  const showEvening = () => {
+    setChosen(EVENING);
+    setSaid({
+      who: "steve",
+      text: "Evenings and weekends I'm on a broadcast camera for WWE and ICW. Live, no second take.",
+      link: { label: "Evenings", href: "#evenings" },
+    });
+  };
+
+  const night = scene.sky === "night";
+  const hit = cn(
+    "absolute cursor-pointer bg-transparent hover:outline-3 hover:outline-offset-2 hover:outline-dashed",
+    night ? "hover:outline-paper" : "hover:outline-ink",
+  );
+  const mode =
+    "font-pixel min-h-11 cursor-pointer px-3 py-2.5 text-[13px]/none aria-pressed:bg-ink aria-pressed:text-paper";
+
+  return (
+    <div
+      ref={root}
+      data-night={night || undefined}
+      className={cn(
+        "relative mt-3 overflow-hidden pt-[214px] sm:pt-[118px]",
+        // The sky starts under the bubble's headroom, so the bubble is always on paper.
+        night &&
+          "bg-linear-[var(--paper)_0,var(--paper)_214px,var(--night)_214px] sm:bg-linear-[var(--paper)_0,var(--paper)_118px,var(--night)_118px]",
+      )}
+    >
+      <div
+        role="group"
+        aria-label="Which half of the week"
+        className="bg-card shadow-px absolute top-2 right-3 z-4 m-[3px] flex sm:top-3.5 sm:right-6"
+      >
+        <button
+          type="button"
+          aria-pressed={scene.job === "desk"}
+          onClick={showDay}
+          className={mode}
+        >
+          Day job
+        </button>
+        <button
+          type="button"
+          aria-pressed={scene.job === "camera"}
+          onClick={showEvening}
+          className={cn(mode, "shadow-[-3px_0_0_0_var(--ink)]")}
+        >
+          Evenings
+        </button>
+      </div>
+
+      <p
+        ref={bubble}
+        role="status"
+        className="bg-card shadow-lift after:bg-card absolute z-3 max-w-[min(340px,calc(100%-24px))] px-3.5 py-3 text-[17px]/[1.35] font-semibold after:absolute after:-bottom-3 after:left-(--tail,40px) after:size-3 after:shadow-[3px_3px_0_0_var(--ink),-3px_0_0_0_var(--ink)]"
+      >
+        {line.text}
+        {line.link && (
+          <>
+            <br />
+            <a
+              href={line.link.href}
+              className="bg-hivis font-pixel shadow-px-2 mt-1.5 inline-block px-2 py-1 text-sm/tight no-underline"
+            >
+              {line.link.label}
+            </a>
+          </>
+        )}
+      </p>
+
+      <canvas
+        ref={canvas}
+        data-pixel
+        width={288}
+        height={STREET_ROWS}
+        role="img"
+        aria-label="A pixel street: a green site office, Steve standing outside it, a snail in a site hat, three wheelie bins and a crab in a hi-vis vest."
+        className="block w-full"
+      />
+
+      <button
+        ref={steveHit}
+        type="button"
+        onClick={askSteve}
+        aria-label="Steve: what is he doing right now?"
+        className={hit}
+      />
+      <button
+        ref={snailHit}
+        type="button"
+        onClick={askSnail}
+        aria-label="The snail from Snag"
+        className={hit}
+      />
+      <button
+        ref={crabHit}
+        type="button"
+        onClick={askCrab}
+        aria-label="The crab from Bin Man"
+        className={hit}
+      />
+    </div>
+  );
+}

@@ -52,7 +52,7 @@ export type Contact = {
 
 export type WorkExperience = {
   company: string;
-  /** Used where the full name will not fit, such as a timeline clip. */
+  /** Used where the full name is more than the sentence needs. */
   shortName?: string;
   href: string;
   badges?: string[]; // Or a more specific badge type if needed
@@ -93,14 +93,9 @@ export type Highlight = {
 };
 
 /**
- * The expanded view of a project, shown in a dialog rather than on its own
- * route. A side project is worth a few paragraphs, and a full page navigation
- * for a few paragraphs reads as an empty page however well it animates.
- *
- * Every field is optional. The dialog is worth opening without any of them,
- * because it shows the screenshot at a size where it can actually be read,
- * and each block renders only when its content exists — so a half-written
- * entry is a shorter dialog, not one full of empty headings.
+ * The longer version of a project. Every field is optional. The home page
+ * reads only `standfirst`, as the card's text in place of the description;
+ * the rest is kept for wherever a project gets more room.
  */
 export type ProjectDetails = {
   /** One sentence under the title. The reason to keep reading. */
@@ -170,9 +165,8 @@ export type Project = {
    */
   scene?: "dashbar" | "bin-man" | "snag";
   /**
-   * Extra prose for the project dialog. Absent is fine: every tile opens a
-   * dialog regardless, since the enlarged screenshot is the baseline reason
-   * to open one.
+   * The longer version. Its `standfirst`, where there is one, is the text on
+   * the project's card.
    */
   details?: ProjectDetails;
 };

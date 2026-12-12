@@ -1,106 +1,46 @@
-"use client";
-
-import { Reveal } from "@/components/reveal";
-import { motion } from "framer-motion";
+import { Actor } from "@/components/crew/actor";
+import { pixelButton } from "@/components/crew/pixel-button";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 
-const GLITCH_CHARS = "!<>-_\\/[]{}=+*^?#01";
+export const metadata: Metadata = {
+  title: "Page not found",
+};
 
-function GlitchText({ text }: { text: string }) {
-  const [display, setDisplay] = useState(text);
-  const [isGlitching, setIsGlitching] = useState(false);
-
-  useEffect(() => {
-    let timeout: ReturnType<typeof setTimeout>;
-
-    const triggerGlitch = () => {
-      setIsGlitching(true);
-      let iteration = 0;
-      const maxIterations = text.length * 3;
-
-      const interval = setInterval(() => {
-        setDisplay(
-          text
-            .split("")
-            .map((char, i) => {
-              if (i < iteration / 3) return char;
-              return GLITCH_CHARS[
-                Math.floor(Math.random() * GLITCH_CHARS.length)
-              ];
-            })
-            .join(""),
-        );
-
-        iteration++;
-        if (iteration >= maxIterations) {
-          clearInterval(interval);
-          setDisplay(text);
-          setIsGlitching(false);
-          timeout = setTimeout(triggerGlitch, 3000 + Math.random() * 2000);
-        }
-      }, 40);
-    };
-
-    timeout = setTimeout(triggerGlitch, 1200);
-    return () => clearTimeout(timeout);
-  }, [text]);
-
-  return (
-    <span
-      className={
-        isGlitching
-          ? "text-primary-accent/80 transition-none"
-          : "transition-colors duration-300"
-      }
-    >
-      {display}
-    </span>
-  );
-}
-
+/**
+ * The wrong turning. The crab has the clipboard out because he has been
+ * through the bins for it, which is the joke and also the only decoration:
+ * the words say everything on their own.
+ */
 export default function NotFound() {
   return (
-    <div className="relative flex min-h-dvh flex-col items-center justify-center px-6">
-      {/* Section label — mimics the site's section numbering */}
-      <Reveal onLoad>
-        <span className="text-primary-accent mb-6 block text-sm font-semibold">
-          Error
-        </span>
-      </Reveal>
-
-      <Reveal onLoad>
-        <h1 className="font-display relative text-[clamp(7rem,25vw,16rem)] leading-none font-bold tracking-tighter select-none">
-          <GlitchText text="404" />
-        </h1>
-      </Reveal>
-
-      <Reveal onLoad>
-        <div className="border-primary-accent/40 my-8 w-24 border-t" />
-      </Reveal>
-
-      <Reveal onLoad>
-        <p className="text-muted-foreground max-w-sm text-center font-sans text-base/relaxed">
-          This page doesn&apos;t exist. Or it did, and something went wrong.
-          Either way, there&apos;s nothing to see here.
-        </p>
-      </Reveal>
-
-      <Reveal onLoad>
-        <motion.div
-          whileHover={{ x: -3 }}
-          transition={{ type: "spring", stiffness: 400, damping: 20 }}
-          className="mt-10"
-        >
-          <Link
-            href="/"
-            className="text-primary-accent hover:text-primary-accent/70 flex items-center gap-2 text-sm font-semibold transition-colors"
-          >
-            <span className="text-xs">←</span>
-            Back to home
-          </Link>
-        </motion.div>
-      </Reveal>
+    <div className="mx-auto flex min-h-[72dvh] w-full max-w-[1160px] flex-col justify-center px-6 pt-16">
+      <div className="flex flex-wrap items-end gap-x-14 gap-y-9">
+        <div className="max-w-[640px] min-w-0">
+          <p>
+            <span className="bg-hivis font-pixel shadow-px-2 inline-block px-2.5 py-2 text-sm/none">
+              404
+            </span>
+          </p>
+          <h1 className="font-display mt-6 text-[clamp(40px,7vw,88px)]/[0.94] font-extrabold tracking-[-0.035em] text-balance">
+            This page went out with the bins.
+          </h1>
+          <p className="text-ink-2 mt-5 max-w-[46ch] text-lg">
+            Or it was never here. The crab has been through all three and
+            it&apos;s not in any of them, so the link you followed is wrong or
+            the page has moved.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-4">
+            <Link href="/" className={pixelButton("hi")}>
+              Back to the street
+            </Link>
+            <Link href="/#things" className={pixelButton("plain")}>
+              See what I made
+            </Link>
+          </div>
+        </div>
+        <Actor who="crab" mood="clipboard" className="w-44 max-sm:w-32" />
+      </div>
     </div>
   );
 }

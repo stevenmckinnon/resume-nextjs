@@ -29,7 +29,6 @@ import {
 import Link from "next/link";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { useTheme } from "next-themes";
 
 // Example typed context for type-safe logging
 interface AppLogContext {
@@ -315,7 +314,6 @@ const DemoContent = () => {
 };
 
 const App = () => {
-  const { theme } = useTheme();
   return (
     <LogDumper
       maxLogs={200}
@@ -351,7 +349,7 @@ const App = () => {
         position="bottom-right"
         defaultVisible
         defaultCollapsed
-        theme={theme as "dark" | "light"}
+        theme="light"
         maxHeight={400}
       />
     </LogDumper>

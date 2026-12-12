@@ -2,9 +2,6 @@ import { MotionProvider } from "@/components/motion-provider";
 import { PrintCv } from "@/components/print-cv";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { ThemeProvider } from "@/components/theme-provider";
-import { Toaster } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { WebMCP } from "@/components/webmcp";
 import { DATA } from "@/data/resume";
 import { cn } from "@/lib/utils";
@@ -151,7 +148,6 @@ export default function RootLayout({
         fontPixel.variable,
         fontCode.variable,
       )}
-      suppressHydrationWarning
     >
       <body className="bg-background text-foreground selection:bg-hivis selection:text-ink relative mx-auto min-h-dvh font-sans antialiased">
         {/* Controls that do nothing without a script should not be offered
@@ -163,28 +159,21 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: PERSON_JSON_LD }}
         />
-        {/* One theme. The provider stays because the toasts and the Log Dumper
-            page ask it which theme is showing. */}
-        <ThemeProvider attribute="class" forcedTheme="light">
-          <MotionProvider>
-            <TooltipProvider delay={0}>
-              <a
-                href="#content"
-                className="focus:bg-hivis focus:text-ink focus:shadow-px sr-only font-bold focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-100 focus:px-3 focus:py-2"
-              >
-                Skip to content
-              </a>
+        <MotionProvider>
+          <a
+            href="#content"
+            className="focus:bg-hivis focus:text-ink focus:shadow-px sr-only font-bold focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-100 focus:px-3 focus:py-2"
+          >
+            Skip to content
+          </a>
 
-              <SiteHeader />
-              <main id="content" className="relative flex h-full flex-col">
-                {children}
-              </main>
-              <SiteFooter />
-              <PrintCv />
-              <Toaster />
-            </TooltipProvider>
-          </MotionProvider>
-        </ThemeProvider>
+          <SiteHeader />
+          <main id="content" className="relative flex h-full flex-col">
+            {children}
+          </main>
+          <SiteFooter />
+          <PrintCv />
+        </MotionProvider>
         <Analytics />
         <WebMCP />
       </body>

@@ -20,11 +20,6 @@ To run a single test file:
 pnpm vitest run src/components/__tests__/Button.test.tsx
 ```
 
-## Environment Variables
-
-The contact form API route (`/api/send`) requires:
-- `RESEND_API_KEY` — Resend email service key (set in `.env.local`)
-
 ## Architecture
 
 This is a **personal portfolio/resume site** built with Next.js 16 (App Router), React 19, TypeScript, and Tailwind CSS v4.
@@ -42,26 +37,27 @@ A project with `featured: true` gets a card on the home page, in the order it ha
 - `src/app/` — Next.js App Router pages and API routes
   - `page.tsx` — The home page: hero with the street, the fluff routine, Day job, Things I made, Before this, Evenings
   - `layout.tsx` — Root layout with the four fonts, metadata and JSON-LD from `DATA`, the site header and footer, the print CV
-  - `opengraph-image.tsx` — Generated share card
-  - `api/send/route.ts` — Contact form handler via Resend; uses `botid` for bot protection
+  - `not-found.tsx` — The 404 page, with the crab and his clipboard
+  - `opengraph-image.tsx` — The share card: the hero's headline over the street, drawn by `drawStreet` onto a pen that writes SVG rectangles. Satori needs static TTFs, which sit beside the woff2 files in `fonts/`
+  - `api/cv`, `api/markdown`, `mcp/`, `oauth/` — The CV download, the resume as markdown, and the MCP server
   - `log-dumper/` — Dev utility page using `@stevenmckinnon/log-dumper`
 - `src/components/` — All React components
   - `crew/` — The home page's own parts (see The crew, below)
   - `scenes/` — The product demos (see Project scenes, below)
-  - `ui/` — shadcn/ui primitives (Avatar, Badge, Button, Card, Form, Input, etc.)
-  - `site-header.tsx`, `site-footer.tsx`, `project-scene.tsx`, `print-cv.tsx`
+  - `ui/` — shadcn/ui primitives, kept for the Log Dumper page (Badge, Button, Card, Separator)
+  - `site-header.tsx`, `site-footer.tsx`, `project-scene.tsx`, `print-cv.tsx`, `reveal.tsx`, `webmcp.tsx`
 - `src/types/resume.ts` — TypeScript types for all resume data structures plus `iconMap` for project tech icons
 - `src/lib/utils.ts` — `cn()` helper, `formatDate()`, `calculateYearsOfExperience()`, month and duration helpers
 - `src/lib/glasgow.ts` — What time it is in Glasgow and what that means for the street: which scene, which greeting (tested)
-- `src/test/` — Vitest setup (`setup.ts`) and custom render utilities (`utils.tsx`)
+- `src/test/` — Vitest setup (`setup.ts`) and the render the tests import (`utils.tsx`)
 
-The page that came before this one is still in the tree and mounted nowhere: the Mixer, Foundations (`foundations.tsx`, `src/lib/foundations.ts`), the command palette, the career timeline (`src/lib/career.ts`), the Rundown, the page length toggle (`src/lib/preferences.ts`), the project dialog, tiles and pillars, the colophon and the contact form. Their tests still run. Do not build on them without asking.
+There is no contact form and no mail route: the footer gives the email address, the CV, LinkedIn and GitHub. `webmcp.tsx` offers the page's sections to an in-browser agent by their ids (`work`, `things`, `before`, `evenings`, `hello`), so keep it in step when a section is renamed.
 
 ### Styling
 
 Tailwind CSS v4 with `@tailwindcss/postcss`. The `cn()` utility (clsx + tailwind-merge) is used throughout for conditional class composition.
 
-One theme, light, on warm paper: there is no dark mode, and `ThemeProvider` is forced to light. The colours are tokens in `globals.css`: `paper`, `paper-2`, `card`, `ink`, `ink-2`, `rule`, `hivis` (the hi-vis yellow, for the one thing to press), `council`, `terra`, `night`, `stamp`. Edges are hard: `shadow-px` and `shadow-px-2` draw a 3px pixel border, `shadow-lift` and `shadow-lift-2` add the stepped drop under cards and buttons. `pixelButton()` in `crew/pixel-button.ts` is the button.
+One theme, light, on warm paper: there is no dark mode and no theme provider. The `dark:` variant is pinned to a `.dark` class that nothing sets, so the kit components' dark styles stay off. The colours are tokens in `globals.css`: `paper`, `paper-2`, `card`, `ink`, `ink-2`, `rule`, `hivis` (the hi-vis yellow, for the one thing to press), `council`, `terra`, `night`, `stamp`. Edges are hard: `shadow-px` and `shadow-px-2` draw a 3px pixel border, `shadow-lift` and `shadow-lift-2` add the stepped drop under cards and buttons. `pixelButton()` in `crew/pixel-button.ts` is the button.
 
 Fonts, all local in `src/app/fonts/`: `--font-sans` (Atkinson Hyperlegible Next, body), `--font-display` (Bricolage Grotesque, headings), `--font-pixel` (Silkscreen, labels and buttons, never running text), `--font-code` (Martian Mono, commands).
 

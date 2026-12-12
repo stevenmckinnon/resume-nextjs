@@ -5,7 +5,7 @@ import { Fluff, type DraftPiece } from "../fluff";
 const DRAFT: DraftPiece[] = [
   { text: "I'm a " },
   { text: "passionate, ", fluff: true },
-  { text: "front-end engineer" },
+  { text: "front-end developer" },
   { text: " and thought leader", fluff: true },
   { text: "." },
 ];
@@ -35,7 +35,7 @@ describe("Fluff", () => {
   it("starts on the first draft, buzzwords and all", () => {
     render(<Fluff draft={DRAFT} />);
     expect(sentence()).toBe(
-      "I'm a passionate, front-end engineer and thought leader.",
+      "I'm a passionate, front-end developer and thought leader.",
     );
     expect(screen.getByText("First draft")).toBeInTheDocument();
     expect(screen.getByText("In the bin: 0")).toBeInTheDocument();
@@ -44,7 +44,7 @@ describe("Fluff", () => {
   it("bins every buzzword and leaves the true sentence", () => {
     render(<Fluff draft={DRAFT} />);
     fireEvent.click(screen.getByRole("button", { name: "Bin the fluff" }));
-    expect(sentence()).toBe("I'm a front-end engineer.");
+    expect(sentence()).toBe("I'm a front-end developer.");
     expect(screen.getByText("Second draft")).toBeInTheDocument();
     expect(screen.getByText("In the bin: 2")).toBeInTheDocument();
     expect(screen.getByText(/^Two lumps of fluff\./)).toBeInTheDocument();
@@ -55,7 +55,7 @@ describe("Fluff", () => {
     fireEvent.click(screen.getByRole("button", { name: "Bin the fluff" }));
     fireEvent.click(screen.getByRole("button", { name: "Put it back" }));
     expect(sentence()).toBe(
-      "I'm a passionate, front-end engineer and thought leader.",
+      "I'm a passionate, front-end developer and thought leader.",
     );
     expect(screen.getByText("In the bin: 0")).toBeInTheDocument();
     expect(

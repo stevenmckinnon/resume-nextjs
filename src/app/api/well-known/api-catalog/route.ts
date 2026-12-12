@@ -16,12 +16,6 @@ export async function GET() {
         ],
       },
       {
-        anchor: `${BASE}/api/send`,
-        [`${IANA}/service-doc`]: [
-          { href: BASE, type: "text/html" },
-        ],
-      },
-      {
         anchor: `${BASE}/mcp`,
         [`${IANA}/service-desc`]: [
           { href: `${BASE}/.well-known/mcp/server-card.json`, type: "application/json" },

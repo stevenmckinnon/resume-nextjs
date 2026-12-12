@@ -100,7 +100,7 @@ export default function Page() {
     { text: "I'm a " },
     { text: "passionate, ", fluff: true },
     { text: "results-driven ", fluff: true },
-    { text: "front-end engineer" },
+    { text: "front-end developer" },
     { text: " and thought leader", fluff: true },
     { text: ` with ${inWords(YEARS)} years of ` },
     { text: "leveraging synergies and ", fluff: true },

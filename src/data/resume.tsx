@@ -109,8 +109,8 @@ export const DATA: Resume = {
   location: "Glasgow, Scotland",
   locationLink: "https://www.google.com/maps/place/glasgow",
   description:
-    "Senior Lead Front-End Engineer at JPMorgan Chase. I build what other teams build with: component libraries, developer tooling and AI tools.",
-  summary: `Front-end engineer for ${calculateYearsOfExperience(
+    "Senior Lead Front-End Developer at JPMorgan Chase. I build what other teams build with: component libraries, developer tooling and AI tools.",
+  summary: `Front-end developer for ${calculateYearsOfExperience(
     "2014-06-30",
   )}+ years, ${yearsAtJPMorgan} of them at JPMorgan Chase.
 
@@ -333,8 +333,7 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       imageAlt: "Caley's dashboard on a phone, with invoices and what has been paid.",
       imageFocus: "left top",
       // Only `standfirst` is filled in. `role`, `year` and `sections` need
-      // writing rather than deriving; each block is skipped while its field is
-      // absent, so the dialog is short right now rather than padded.
+      // writing rather than deriving.
       details: {
         standfirst:
           "An invoicing app built on Next.js and Prisma. It issues invoices, chases them by email through Resend, and tracks what has actually been paid.",

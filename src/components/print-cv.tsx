@@ -8,7 +8,7 @@ const bullets = (description: string | string[] | undefined) =>
 /**
  * What the page turns into on paper. A dedicated document rather than a print
  * stylesheet fighting the screen layout: nothing in a poster-sized hero, a
- * full-bleed photograph or a contact form belongs on A4, and restyling them away
+ * full-bleed photograph or a pixel street belongs on A4, and restyling them away
  * one by one is how print styles rot.
  *
  * Every word comes from resume.tsx, so it cannot disagree with the site. It is

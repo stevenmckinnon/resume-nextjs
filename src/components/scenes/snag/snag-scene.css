@@ -1,0 +1,129 @@
+/* Snag's sheet at tile size. Colours, type, easings and each part's shape are snag/site/src/style.css's
+   (which takes them from the app's Theme.swift); the sizes are that file's at about seven tenths, so the
+   screen, the clipboard and the snail fit a 480 × 300 stage together. */
+
+.scene-snag .sg .ss-stage {
+  --blueprint: #12294d;
+  --blueprint-deep: #0d1c38;
+  --chalk: #dbebff;
+  --paper: #f7f2e6;
+  --paper-edge: #e0d9c7;
+  --ink: #21242b;
+  --ink-dim: rgb(33 36 43 / 0.66);
+  --rule: rgb(33 36 43 / 0.12);
+  --minor: #f29e1a;
+  --fixed: #2e995c;
+  --tape: #5cadff;
+  --sample-bg: #f2f5ed;
+  --sample-ink: #1a2920;
+  --display: var(--font-bricolage), ui-rounded, system-ui, sans-serif;
+  --form: var(--font-martian), ui-monospace, "SF Mono", monospace;
+  --slap: cubic-bezier(0.2, 1.5, 0.4, 1);
+  --settle: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  overflow: hidden;
+  color: var(--chalk);
+  font-family: var(--display);
+  /* The site's page: a blueprint, ruled every 16px and again, stronger, every 80 */
+  background-color: var(--blueprint-deep);
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.1) 1px, transparent 1px),
+    linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(var(--blueprint), var(--blueprint-deep));
+  background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px, 100% 100%;
+  background-position: -1px -1px, -1px -1px, -1px -1px, -1px -1px, 0 0;
+}
+
+.sg-sheet { position: absolute; inset: 0; }
+.sg-sheet p, .sg-sheet h3 { margin: 0; }
+.sg-sheet b, .sg-sheet i { font-style: normal; }
+
+/* ---------- The snail, on the top edge of the screen he is watching, and what he says */
+.sg-walker { position: absolute; left: 36px; bottom: calc(100% - 96px); display: flex; align-items: flex-end; gap: 12px; }
+.sg-snail { display: block; width: 88px; height: 56px; flex: none; }
+.sg-bubble {
+  position: relative; margin-bottom: 14px; padding: 6px 10px; max-width: 116px;
+  background: var(--paper); color: var(--ink); border-radius: 9px; font-size: 11px; line-height: 1.35; font-weight: 500;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.28);
+}
+.sg-bubble::before { content: ""; position: absolute; left: -4px; bottom: 9px; width: 9px; height: 9px; background: inherit; rotate: 45deg; border-radius: 2px; }
+.sg-bubble span { position: relative; display: block; }
+
+/* ---------- The screen under inspection: the site's first specimen */
+.sg-shot {
+  position: absolute; left: 24px; top: 96px; width: 248px; height: 155px; padding: 15px; overflow: hidden; border-radius: 10px;
+  background: var(--sample-bg); color: var(--sample-ink); box-shadow: 0 10px 22px rgb(0 0 0 / 0.3);
+  font-size: 9.5px; line-height: 1.3;
+}
+.sg-shot b { display: block; font-size: 15.5px; font-weight: 800; letter-spacing: -0.02em; }
+/* The fault: the subtitle starts further in than the title. Mended, it moves onto the title's margin. */
+.sg-shot i { display: block; opacity: 0.6; margin: 1px 0 11px 14px; }
+.sg-shot[data-mended] i { margin-left: 0; transition: margin-left 0.5s var(--settle); }
+.sg-row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; height: 46%; }
+.sg-row3 span { border-radius: 7px; background: #fff; }
+
+.sg-scan {
+  position: absolute; inset: 0 0 auto; height: 50px; pointer-events: none; opacity: 0;
+  background: linear-gradient(rgb(92 173 255 / 0), rgb(92 173 255 / 0.2) 85%, rgb(92 173 255 / 0.9) 100%);
+}
+
+/* ---------- Stickers */
+.sg-dot {
+  display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--minor); color: #fff; border: 1.5px solid rgb(255 255 255 / 0.92);
+  font: 700 9.5px/1 var(--form); box-shadow: 0 1px 3px rgb(0 0 0 / 0.4);
+  transition: background-color 0.3s;
+}
+.sg-dot[data-done] { background: var(--fixed); }
+/* On the screen it sits in the gap the indent leaves. Mended, the subtitle moves there, so it moves off the text. */
+.sg-sticker { position: absolute; z-index: 1; left: 6px; top: 30px; }
+.sg-shot[data-mended] .sg-sticker { left: auto; top: 9px; right: 18px; }
+
+/* ---------- The clipboard */
+.sg-clipboard {
+  position: absolute; z-index: 2; left: 264px; top: 40px; width: 192px; height: 236px; padding: 26px 15px 12px; rotate: 1.4deg;
+  background: var(--paper); color: var(--ink); border-radius: 5px;
+  box-shadow: 0 1px 0 var(--paper-edge), 0 16px 32px rgb(0 0 0 / 0.38);
+}
+.sg-clip {
+  position: absolute; top: -10px; left: 50%; translate: -50% 0; width: 76px; height: 24px; border-radius: 4px 4px 7px 7px;
+  background: linear-gradient(#d2d2d2, #949494); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 2px 4px rgb(0 0 0 / 0.3);
+}
+.sg-clip::after { content: ""; position: absolute; inset: 6px 26px 9px; border-radius: 4px; background: var(--blueprint-deep); opacity: 0.55; }
+.sg-head { padding-bottom: 10px; border-bottom: 1px solid var(--rule); }
+.sg-form-label { font: 700 8px/1 var(--form); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-dim); }
+.sg-job { margin-top: 5px !important; font-weight: 650; font-size: 12.5px; line-height: 1.3; }
+.sg-snag { display: grid; grid-template-columns: 20px 1fr; gap: 2px 9px; padding: 7px 0; border-bottom: 1px solid var(--rule); }
+.sg-snag .sg-dot { width: 18px; height: 18px; font-size: 8.5px; box-shadow: 0 1px 2px rgb(0 0 0 / 0.3); }
+.sg-snag h3 { font-size: 11px; line-height: 1.25; font-weight: 650; }
+.sg-snag p { grid-column: 2; font-size: 9.5px; line-height: 1.4; color: var(--ink-dim); }
+.sg-state { grid-column: 2; font: 500 7.5px/1.6 var(--form); color: #1d62ad; }
+.sg-snag[data-done] h3 { text-decoration: line-through; text-decoration-color: var(--ink-dim); color: var(--ink-dim); }
+.sg-snag[data-done] .sg-state { color: var(--fixed); }
+.sg-clean { padding: 20px 0; color: var(--ink-dim); font-size: 11px; }
+.sg-stamp {
+  position: absolute; right: 14px; bottom: 15px; padding: 4px 10px; border: 2px solid var(--fixed); border-radius: 5px; color: var(--fixed);
+  font: 800 17px/1 var(--display); letter-spacing: 0.06em; text-transform: uppercase; rotate: -11deg; opacity: 0; pointer-events: none;
+  mix-blend-mode: multiply;
+}
+.sg-stamp[data-on] { opacity: 0.9; }
+
+/* ---------- Movement: only while the scene plays, and never under reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  .sg-sheet[data-live] .sg-sticker { animation: sg-slap 0.45s var(--slap) both; }
+  .sg-sheet[data-live] .sg-snag { animation: sg-written 0.35s var(--settle) both; }
+  .sg-sheet[data-live] .sg-stamp[data-on] { animation: sg-stamped 0.4s var(--slap) both; }
+  .sg-sheet[data-live] .sg-bubble span { animation: sg-said 0.18s ease-out both; }
+  .sg-sheet[data-live] .sg-scan { animation: sg-sweep 1.1s cubic-bezier(0.4, 0, 0.6, 1) both; }
+}
+@keyframes sg-slap { from { scale: 2.1; rotate: -18deg; opacity: 0; } }
+@keyframes sg-written { from { opacity: 0; translate: 0 6px; } }
+@keyframes sg-stamped { from { scale: 2.6; opacity: 0; } to { scale: 1; opacity: 0.9; } }
+@keyframes sg-said { from { opacity: 0; } }
+@keyframes sg-sweep {
+  from { opacity: 1; translate: 0 -50px; }
+  85% { opacity: 1; translate: 0 105px; }
+  to { opacity: 0; translate: 0 105px; }
+}

@@ -2,10 +2,15 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* Nothing ever sets `.dark`. The variant is pinned to the class so the kit
+   components' `dark:` styles stay off, instead of following the system
+   setting. The page's night is not `dark:`: it is the same tokens with other
+   values, under `data-scene="evenings"` on <html> (see the Scenes block). */
 @custom-variant dark (&:is(.dark *));
-/* The short version of the page. Set on <html> by a script before first paint,
-   so this is CSS all the way down and nothing has to re-render to switch. */
-@custom-variant short (:root[data-view="short"] &);
+
+/* For the few things that are laid out differently at night, not just
+   coloured differently: the Evenings section, mostly. */
+@custom-variant evening (&:where([data-scene="evenings"], [data-scene="evenings"] *));
 
 html {
   scroll-behavior: smooth;
@@ -23,190 +28,10 @@ html {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-
-  /* Broadened from `root` to `*`. The theme toggle's circular reveal is the
-     only view transition on the site today and it does use `root`, but a rule
-     that only covers the one transition that happens to exist is a trap for
-     the next one. */
-  ::view-transition-old(*),
-  ::view-transition-new(*),
-  ::view-transition-group(*) {
-    animation-duration: 0.01ms !important;
-    animation-delay: 0s !important;
-  }
 }
 
-/* Keyframes and animation tokens only. Every colour, radius and font token is
-   defined once, in the `@theme inline` block further down — this block used to
-   carry a second, `hsl()`-wrapped copy of all of them that the later block
-   silently overrode. */
 @theme {
-  --animate-accordion-down: accordion-down 0.2s ease-out;
-  --animate-accordion-up: accordion-up 0.2s ease-out;
-  --animate-ripple: ripple var(--duration, 2s) ease calc(var(--i, 0) * 0.2s)
-    infinite;
-  --animate-rainbow: rainbow var(--speed, 2s) infinite linear;
-
-  @keyframes accordion-down {
-    from {
-      height: 0;
-    }
-    to {
-      height: var(--radix-accordion-content-height);
-    }
-  }
-  @keyframes accordion-up {
-    from {
-      height: var(--radix-accordion-content-height);
-    }
-    to {
-      height: 0;
-    }
-  }
-  @keyframes ripple {
-    0%,
-    100% {
-      transform: translate(-50%, -50%) scale(1);
-    }
-    50% {
-      transform: translate(-50%, -50%) scale(0.9);
-    }
-  }
-  @keyframes rainbow {
-    0% {
-      background-position: 0%;
-    }
-    100% {
-      background-position: 200%;
-    }
-  }
-  @keyframes aurora-border {
-    0%,
-    100% {
-      border-radius: 37% 29% 27% 27% / 28% 25% 41% 37%;
-    }
-    25% {
-      border-radius: 47% 29% 39% 49% / 61% 19% 66% 26%;
-    }
-    50% {
-      border-radius: 57% 23% 47% 72% / 63% 17% 66% 33%;
-    }
-    75% {
-      border-radius: 28% 49% 29% 100% / 93% 20% 64% 25%;
-    }
-  }
-  @keyframes aurora-1 {
-    0%,
-    100% {
-      top: 0;
-      right: 0;
-    }
-    50% {
-      top: 50%;
-      right: 25%;
-    }
-    75% {
-      top: 25%;
-      right: 50%;
-    }
-  }
-  @keyframes aurora-2 {
-    0%,
-    100% {
-      top: 0;
-      left: 0;
-    }
-    60% {
-      top: 75%;
-      left: 25%;
-    }
-    85% {
-      top: 50%;
-      left: 50%;
-    }
-  }
-  @keyframes aurora-3 {
-    0%,
-    100% {
-      bottom: 0;
-      left: 0;
-    }
-    40% {
-      bottom: 50%;
-      left: 25%;
-    }
-    65% {
-      bottom: 25%;
-      left: 50%;
-    }
-  }
-  @keyframes aurora-4 {
-    0%,
-    100% {
-      bottom: 0;
-      right: 0;
-    }
-    50% {
-      bottom: 25%;
-      right: 40%;
-    }
-    90% {
-      bottom: 50%;
-      right: 25%;
-    }
-  }
-
-  /* Gradient orb animations - CSS for better iOS performance */
-  @keyframes orb-1 {
-    0%,
-    100% {
-      transform: translate(0, 0) scale(1);
-    }
-    50% {
-      transform: translate(50px, -25px) scale(1.05);
-    }
-  }
-  @keyframes orb-2 {
-    0%,
-    100% {
-      transform: translate(0, 0) scale(1);
-    }
-    50% {
-      transform: translate(-40px, 30px) scale(1.1);
-    }
-  }
-  @keyframes orb-3 {
-    0%,
-    100% {
-      transform: translate(-50%, -50%) scale(0.9);
-    }
-    50% {
-      transform: translate(-50%, -50%) scale(1);
-    }
-  }
-  @keyframes blink {
-    0%,
-    100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0;
-    }
-  }
-
-  --animate-orb-1: orb-1 25s ease-in-out infinite;
-  --animate-orb-2: orb-2 30s ease-in-out infinite;
-  --animate-orb-3: orb-3 20s ease-in-out infinite;
-  --animate-blink: blink 1s step-end infinite;
-}
-
-/* A hairline edge on photos and logos so they read as deliberate objects
-   rather than bleeding into the surface behind them. Pure black in light mode
-   and pure white in dark — a tinted neutral picks up the surface colour and
-   reads as dirt on the image edge. */
-@utility image-outline {
-  outline: 1px solid var(--image-outline);
-  outline-offset: -1px;
+  --animate-thump: thump 220ms steps(3);
 }
 
 @utility container {
@@ -246,6 +71,11 @@ html {
   html {
     @apply font-sans;
   }
+  /* One focus mark everywhere, thick enough to find on a pixel-drawn page. */
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
 }
 
 
@@ -254,30 +84,30 @@ html {
 */
 @theme inline {
   /* Mapped from the next/font loader variables set on <html> in layout.tsx.
-     These used to name DM Sans and Space Mono, neither of which the app loads,
-     so every utility fell through to the generic system fallback. */
+     Body in Atkinson Hyperlegible Next, headings in Bricolage Grotesque, labels
+     and buttons in Silkscreen, anything read as data in Martian Mono. */
   --font-sans:
-    var(--font-archivo), ui-sans-serif, system-ui, sans-serif,
-    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    var(--font-atkinson), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
+    "Noto Color Emoji";
   --font-display:
-    var(--font-archivo-narrow), var(--font-archivo), ui-sans-serif, sans-serif;
-  --font-mono: ui-monospace, monospace;
-  /* For anything the reader parses as data: endpoints, log timestamps and code
-     need columns that line up. */
+    var(--font-bricolage), ui-rounded, system-ui, sans-serif;
+  --font-pixel: var(--font-silkscreen), ui-monospace, Menlo, monospace;
+  /* For anything the reader parses as data: commands, endpoints, log
+     timestamps and code need columns that line up. */
   --font-code:
-    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono",
-    monospace;
+    var(--font-martian), ui-monospace, SFMono-Regular, "SF Mono", Menlo,
+    Consolas, monospace;
+  --font-mono:
+    var(--font-martian), ui-monospace, SFMono-Regular, "SF Mono", Menlo,
+    Consolas, monospace;
   --font-serif:
-    var(--font-archivo), ui-sans-serif, system-ui, sans-serif,
+    var(--font-atkinson), ui-sans-serif, system-ui, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-  /* Square. Rounded corners at one radius on every surface were the clearest
-     sign this was built from a component kit; the site's references are
-     broadcast graphics, which are cut square. Kept as a token rather than
+  /* Square: the page is cut from hard pixel edges. Kept as a token rather than
      deleted so the rounded-* scale still resolves (below zero clamps to 0).
-     Must match the :root/.dark --radius below. This value bakes the whole
-     rounded-* utility scale at build time, so if it drifts from the runtime
-     token, `rounded-lg` and `calc(var(--radius))` silently disagree and any
-     concentric-radius calculation is wrong. */
+     Must match the :root --radius below, since this value bakes the rounded-*
+     scale at build time. */
   --radius: 0rem;
   --tracking-tighter: calc(var(--tracking-normal) - 0.05em);
   --tracking-tight: calc(var(--tracking-normal) - 0.025em);
@@ -315,7 +145,6 @@ html {
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
   --color-primary-accent: var(--primary-accent);
-  --color-tally: var(--tally);
   --color-success: var(--success);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
@@ -323,7 +152,31 @@ html {
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
-  --color-image-outline: var(--image-outline);
+  /* The crew's own colours, shared with the two apps' sites. */
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-rule: var(--rule);
+  --color-hivis: var(--hivis);
+  --color-hivis-dim: var(--hivis-dim);
+  --color-council: var(--council);
+  --color-terra: var(--terra);
+  --color-night: var(--night);
+  --color-stamp: var(--stamp);
+  --color-edge: var(--edge);
+  --color-well: var(--well);
+  --color-on-well: var(--on-well);
+  --color-on-hivis: var(--on-hivis);
+  /* Borders are drawn as hard shadows three pixels thick, and a raised thing
+     sits on two more steps of the same, as on Bin Man's site. Nothing blurs.
+     By day the edge and the drop are both ink; at night the edge is light and
+     the drop is darker than the page, so a card still stands up off it. */
+  --shadow-px: 0 0 0 3px var(--edge);
+  --shadow-px-2: 0 0 0 2px var(--edge);
+  --shadow-lift:
+    0 0 0 3px var(--edge), 3px 3px 0 3px var(--drop), 6px 6px 0 3px var(--drop);
+  --shadow-lift-2: 0 0 0 2px var(--edge), 3px 3px 0 2px var(--drop);
   /* Additive throughout. This scale used to switch to multipliers at 2xl
      (*1.8, *2.2, *2.6), so the large sizes ballooned away from the base and
      every big surface read as over-rounded. Even 4px steps keep the whole
@@ -332,9 +185,7 @@ html {
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --font-heading:
-    var(--font-archivo), ui-sans-serif, system-ui, sans-serif,
-    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-heading: var(--font-bricolage), ui-rounded, system-ui, sans-serif;
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
@@ -345,301 +196,238 @@ html {
 */
 
 :root {
-  /* Every neutral carries a low warm chroma (hue ~45–60) rather than being
-     pure `oklch(L 0 0)`. Below about 0.012 nobody names it as a colour, but
-     dead-neutral grey is the single clearest tell of an untouched default
-     palette — and it was why `--secondary`, `--muted` and `--accent` were
-     mutually indistinguishable, and why two of the three background orbs
-     were painting grey on grey. */
-  --card: oklch(1 0.002 60);
-  --card-foreground: oklch(0.17 0.008 45);
-  --popover: oklch(1 0.002 60);
-  --popover-foreground: oklch(0.17 0.008 45);
-  /* Desaturated from chroma 0.213, which computed to rgb(193,0,7) — a green
-     channel of zero and 100% HSL saturation. That is the value the eye reads
-     as an alert rather than a brand. Hue also pulled from 27.5 to 22, deeper
-     and less orange, to open a gap against --destructive below: the two used
-     to sit 38 RGB units apart, so a form error and a section rule were the
-     same colour. Brand is now the deeper, quieter red; errors stay bright. */
-  --primary: oklch(0.505 0.17 22);
-  --primary-foreground: oklch(0.971 0.013 17.38);
-  /* `--primary` is the solid fill (buttons, chips). `--primary-accent` is the
-     same brand red used AS FOREGROUND on a page or card surface. They are
-     separate because one value cannot serve both on a dark background: dark
-     enough for near-white button text to pass AA is far too dark to read as
-     text itself. On white the fill is already 6.4:1, so light mode shares it. */
-  --primary-accent: var(--primary);
-  /* A lit tally lamp: brighter than the brand fill, because it is a light. Only
-     ever a small dot or the playhead, and always beside a word that says the
-     same thing, so nothing depends on seeing red. */
-  --tally: oklch(0.56 0.2 25);
-  /* Confirmation text and icons on a light surface. About 6:1 on --secondary.
-     Always paired with a tick and a changed word, so nothing depends on green. */
-  --success: oklch(0.45 0.12 150);
-  --secondary: oklch(0.96 0.006 60);
-  --secondary-foreground: oklch(0.24 0.008 45);
-  --muted: oklch(0.965 0.005 60);
-  /* Lifted off oklch(0.556 0 0), which measured 4.74:1 on the page — nominally
-     AA, but with no headroom at all, so every `/70` and `/80` modifier the app
-     applied to it dropped to 2.7–3.2:1. At 0.50 an `/80` still clears 4.5:1. */
-  --muted-foreground: oklch(0.5 0.012 45);
-  --accent: oklch(0.94 0.01 60);
-  --accent-foreground: oklch(0.22 0.008 45);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.9 0.006 60);
-  --input: oklch(0.93 0.005 60);
-  /* The brand red, not a grey. A neutral focus ring sitting on a neutral
-     border is the least visible option on offer. */
-  --ring: oklch(0.505 0.17 22);
+  /* One visual world, shared with the two apps: speech-bubble paper and ink,
+     hi-vis yellow, council green, terracotta and a night-sky navy. This is the
+     day; the evenings are in the Scenes block below. Text colours are measured against the paper: ink is 14.4:1, ink-2
+     7.9:1, the stamp green 5:1 and terracotta 5.4:1. Hi-vis is only ever a fill
+     under ink (12.2:1), never a text colour. */
+  --paper: #fff8e7;
+  --paper-2: #f6ead0;
+  --ink: #24252b;
+  --ink-2: #4b4d56;
+  --rule: #e4d6b6;
+  --hivis: #cded33;
+  --hivis-dim: #b9d61f;
+  --council: #2f7d5b;
+  --terra: #b4432a;
+  --night: #111942;
+  --stamp: #1e7a47;
+  /* A pixel border, and the stepped drop under a raised thing. */
+  --edge: var(--ink);
+  --drop: var(--ink);
+  /* A surface that is dark in both scenes: the command strips, the footer,
+     the posters' backing. `on-well` is the text on it. */
+  --well: #24252b;
+  --on-well: #fff8e7;
+  /* The text on hi-vis, which is the one thing to press in both scenes. */
+  --on-hivis: #24252b;
+
+  color-scheme: light;
+
+  /* The component kit's names, mapped onto the same few colours. */
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: #fffdf7;
+  --card-foreground: var(--ink);
+  --popover: #fffdf7;
+  --popover-foreground: var(--ink);
+  /* `--primary` is a fill, hi-vis under ink. `--primary-accent` is the colour
+     for an accent used AS TEXT on paper, which hi-vis can never be. */
+  --primary: var(--hivis);
+  --primary-foreground: var(--ink);
+  --primary-accent: var(--stamp);
+  --success: var(--stamp);
+  --secondary: var(--paper-2);
+  --secondary-foreground: var(--ink);
+  --muted: var(--paper-2);
+  --muted-foreground: var(--ink-2);
+  --accent: var(--paper-2);
+  --accent-foreground: var(--ink);
+  --destructive: var(--terra);
+  --destructive-foreground: #ffffff;
+  --border: var(--rule);
+  /* A field's edge has to be findable: 7.9:1 on paper. */
+  --input: var(--ink-2);
+  /* 5.9:1 on paper. On the ink footer the focus outline is hi-vis instead. */
+  --ring: #1d5fbf;
   --radius: 0rem;
   --letter-spacing: normal;
   --spacing: 0.25rem;
-  /* Pure black. A tinted neutral picks up the surface colour behind it and
-     reads as dirt on the image edge. */
-  --image-outline: oklch(0 0 0 / 0.1);
-  /* Two layers each: a tight contact shadow that grounds the element, and a
-     wide ambient one that gives it height. The previous scale opened with
-     three `0 0 0 0` entries that rendered literally nothing — including
-     `--shadow-2xl`, the largest step — and capped the rest at 5% opacity,
-     which is below the perceptual floor. */
-  --shadow-2xs: 0 1px 1px oklch(0.2 0.02 45 / 0.04);
-  --shadow-xs: 0 1px 2px oklch(0.2 0.02 45 / 0.05);
-  --shadow-sm:
-    0 1px 2px oklch(0.2 0.02 45 / 0.05), 0 2px 4px oklch(0.2 0.02 45 / 0.04);
-  --shadow:
-    0 1px 2px oklch(0.2 0.02 45 / 0.05), 0 3px 6px oklch(0.2 0.02 45 / 0.05);
-  --shadow-md:
-    0 2px 4px oklch(0.2 0.02 45 / 0.05), 0 6px 12px oklch(0.2 0.02 45 / 0.06);
-  --shadow-lg:
-    0 4px 8px oklch(0.2 0.02 45 / 0.05), 0 12px 24px oklch(0.2 0.02 45 / 0.08);
-  --shadow-xl:
-    0 8px 16px oklch(0.2 0.02 45 / 0.06), 0 24px 48px oklch(0.2 0.02 45 / 0.1);
+  /* The kit's soft shadows, for the few kit components still in use. The
+     page's own surfaces use the hard pixel shadows in the theme block. */
+  --shadow-2xs: 0 1px 1px rgb(36 37 43 / 0.04);
+  --shadow-xs: 0 1px 2px rgb(36 37 43 / 0.05);
+  --shadow-sm: 0 1px 2px rgb(36 37 43 / 0.05), 0 2px 4px rgb(36 37 43 / 0.04);
+  --shadow: 0 1px 2px rgb(36 37 43 / 0.05), 0 3px 6px rgb(36 37 43 / 0.05);
+  --shadow-md: 0 2px 4px rgb(36 37 43 / 0.05), 0 6px 12px rgb(36 37 43 / 0.06);
+  --shadow-lg: 0 4px 8px rgb(36 37 43 / 0.05), 0 12px 24px rgb(36 37 43 / 0.08);
+  --shadow-xl: 0 8px 16px rgb(36 37 43 / 0.06), 0 24px 48px rgb(36 37 43 / 0.1);
   --shadow-2xl:
-    0 16px 32px oklch(0.2 0.02 45 / 0.08),
-    0 40px 80px oklch(0.2 0.02 45 / 0.14);
+    0 16px 32px rgb(36 37 43 / 0.08), 0 40px 80px rgb(36 37 43 / 0.14);
   --tracking-normal: normal;
-  --background: oklch(0.993 0.003 60);
-  --foreground: oklch(0.17 0.008 45);
 }
 
-/*
-  ---break---
-*/
+/* ---- Scenes ---- */
 
-.dark {
-  /* Same low warm chroma as light mode, so a theme switch changes the
-     lightness of the page and not its temperature. */
-  --background: oklch(0.145 0.004 45);
-  --foreground: oklch(0.985 0.003 60);
-  --card: oklch(0.195 0.005 45);
-  --card-foreground: oklch(0.985 0.003 60);
-  --popover: oklch(0.195 0.005 45);
-  --popover-foreground: oklch(0.985 0.003 60);
-  /* Lifted from oklch(0.444 …), which sat at 2.4:1 against the page and read as
-     near-maroon. 3.5:1 clears the 3:1 bar for a UI component boundary, and the
-     near-white label on it is 5.1:1. */
-  --primary: oklch(0.54 0.17 22);
-  --primary-foreground: oklch(0.971 0.013 17.38);
-  /* 5.4:1 on --background and 4.9:1 on --card. The fill above is 3.5:1, still
-     too low for text, which is why the two are separate tokens. */
-  --primary-accent: oklch(0.64 0.155 22);
-  --tally: oklch(0.66 0.2 25);
-  /* About 7:1 on --secondary in dark mode. */
-  --success: oklch(0.8 0.16 150);
-  --secondary: oklch(0.27 0.008 45);
-  --secondary-foreground: oklch(0.985 0.003 60);
-  --muted: oklch(0.26 0.006 45);
-  /* Lifted off oklch(0.708 0 0) for the same reason as light mode: the old
-     value left a `/50` modifier at 2.7:1. */
-  --muted-foreground: oklch(0.72 0.01 45);
-  --accent: oklch(0.3 0.01 45);
-  --accent-foreground: oklch(0.985 0.003 60);
-  --destructive: oklch(0.83 0.15 28);
-  --destructive-foreground: oklch(0 0 0);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.64 0.155 22);
-  /* Must match the light-mode value: a theme switch should recolour the page,
-     not reshape every card, button and avatar on it. */
-  --radius: 0rem;
-  --letter-spacing: normal;
-  --spacing: 0.25rem;
-  --image-outline: oklch(1 0 0 / 0.1);
-  /* Pure black at much higher opacity than light mode. The old scale reused
-     the light-mode `#1a1a1a` here, which is a near-black shadow cast onto a
-     near-black page — dark mode had no elevation language at all. */
-  --shadow-2xs: 0 1px 1px oklch(0 0 0 / 0.2);
-  --shadow-xs: 0 1px 2px oklch(0 0 0 / 0.25);
-  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.3), 0 2px 4px oklch(0 0 0 / 0.25);
-  --shadow: 0 1px 2px oklch(0 0 0 / 0.3), 0 3px 6px oklch(0 0 0 / 0.3);
-  --shadow-md: 0 2px 4px oklch(0 0 0 / 0.3), 0 6px 12px oklch(0 0 0 / 0.35);
-  --shadow-lg: 0 4px 8px oklch(0 0 0 / 0.3), 0 12px 24px oklch(0 0 0 / 0.4);
-  --shadow-xl: 0 8px 16px oklch(0 0 0 / 0.35), 0 24px 48px oklch(0 0 0 / 0.45);
-  --shadow-2xl: 0 16px 32px oklch(0 0 0 / 0.4), 0 40px 80px oklch(0 0 0 / 0.55);
+/* The evenings: the same names, at night. The page is the street's night sky,
+   cards a step lighter, ink a warm off-white, hi-vis unchanged. Measured, ink
+   is 14.6:1 on the paper and 12.9:1 on a card, ink-2 9.7:1 and 8.6:1, the
+   stamp green 8.7:1 on a card. The focus ring is hi-vis, 12.7:1 against the
+   paper. Council green and terracotta stay as they are: they are only ever
+   fills under on-well text. */
+:root[data-scene="evenings"] {
+  --paper: #111942;
+  --paper-2: #212b5e;
+  --ink: #f6eedb;
+  --ink-2: #cbc4b3;
+  --rule: #36427c;
+  --stamp: #7ad9a1;
+  --edge: #e9dfc6;
+  --drop: #060a24;
+  --well: #070b26;
+  --on-well: #f6eedb;
+
+  color-scheme: dark;
+
+  --card: #1a2353;
+  --popover: #1a2353;
+  --ring: var(--hivis);
 }
 
-/*
-  ---break---
-*/
-
-/* ---- On Air ---- */
-
-html {
-  scroll-padding-top: 5rem;
-}
-
-@media (max-width: 767.98px) {
-  html {
-    scroll-padding-top: 1.5rem;
-    scroll-padding-bottom: 4.5rem;
-  }
-}
-
-/* Fitted to its container so it holds one line edge to edge at every width. The
-   dvh cap stops a condensed face this tall eating a short laptop screen; there
-   it simply stops short of the right edge. */
-.hero-name {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: min(16.5cqw, 30dvh);
-  line-height: 0.95;
-  letter-spacing: -0.025em;
-  white-space: nowrap;
-  color: var(--foreground);
-}
-
-/* While the name is docking, a fixed copy in the header stands in for the heading.
-   Opacity rather than visibility, so screen readers still get the page's h1. */
-:root[data-name-docking] .hero-name {
-  opacity: 0;
-}
-
-/* Must match .hero-name so the swap to the moving copy is invisible. */
-.docking-name {
-  line-height: 0.95;
-  letter-spacing: -0.025em;
-}
-
-/* The career timeline. Three rows, a native range input stretched over them. */
-.scrub-row {
-  height: 2rem;
-}
-
-@media (min-width: 768px) {
-  .scrub-row {
-    height: 2.25rem;
-  }
-}
-
-.scrub,
-.scrub-playhead-rail {
-  height: 6rem;
-}
-
-@media (min-width: 768px) {
-  .scrub,
-  .scrub-playhead-rail {
-    height: 6.75rem;
-  }
-}
-
-.scrub {
-  appearance: none;
-  position: absolute;
-  inset: 0 0 auto;
-  width: 100%;
-  margin: 0;
-  background: transparent;
-  cursor: ew-resize;
-  /* A vertical swipe over the timeline still scrolls the page. */
-  touch-action: pan-y;
-}
-
-.scrub:focus {
-  outline: none;
-}
-
-/* The thumb is an invisible 24px hit area the full height of the tracks. What
-   you see is the playhead element, which is free to look like one. */
-.scrub::-webkit-slider-runnable-track {
-  height: 100%;
-  background: transparent;
-}
-
-.scrub::-webkit-slider-thumb {
-  appearance: none;
-  width: 24px;
-  height: 6.75rem;
-  background: transparent;
-  cursor: ew-resize;
-}
-
-.scrub::-moz-range-track {
-  height: 100%;
-  background: transparent;
-}
-
-.scrub::-moz-range-thumb {
-  width: 24px;
-  height: 6.75rem;
-  border: 0;
-  background: transparent;
-  cursor: ew-resize;
-}
-
-.scrub:focus-visible ~ .scrub-playhead-rail .scrub-playhead {
-  box-shadow:
-    0 0 0 2px var(--background),
-    0 0 0 4px var(--ring);
-}
-
-/* On arrival the footage is laid in left to right as the playhead runs up to
-   now. Clip-path and transform only, and it plays once. */
+/* The change after the page has loaded, when Glasgow's clock says evenings,
+   or the switch is pressed: a short fade, not a snap. SceneKeeper sets
+   data-scene-fade for as long as it takes. */
 @media (prefers-reduced-motion: no-preference) {
-  .scrub-reveal {
-    animation: scrub-reveal 1.4s cubic-bezier(0.65, 0, 0.35, 1) both;
-  }
-
-  .scrub-playhead-rail {
-    animation: scrub-run 1.4s cubic-bezier(0.65, 0, 0.35, 1) both;
-  }
-}
-
-@keyframes scrub-reveal {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
+  :root[data-scene-fade],
+  :root[data-scene-fade] *,
+  :root[data-scene-fade] *::before,
+  :root[data-scene-fade] *::after {
+    transition:
+      background-color 300ms ease,
+      color 300ms ease,
+      border-color 300ms ease,
+      box-shadow 300ms ease,
+      outline-color 300ms ease;
   }
 }
 
-@keyframes scrub-run {
-  from {
-    transform: translateX(-100cqw);
+/* ---- The crew ---- */
+
+/* Sprites are drawn one canvas pixel to a cell and scaled up by the browser. */
+canvas[data-pixel] {
+  image-rendering: pixelated;
+}
+
+/* The street before its script has drawn it: the right height for its width,
+   so nothing moves when it is, and the pavement and road already down. The
+   cell sizes and widths are layoutStreet's, and the colours are drawStreet's. */
+canvas[data-street] {
+  --cell: 3px;
+  height: calc(62 * var(--cell));
+  background: linear-gradient(
+    to top,
+    #4b4d56 0 calc(7 * var(--cell)),
+    #24252b 0 calc(8 * var(--cell)),
+    #e4d6b6 0 calc(12 * var(--cell)),
+    transparent 0
+  );
+}
+
+@container (min-width: 700px) {
+  canvas[data-street] {
+    --cell: 4px;
+  }
+}
+
+@container (min-width: 1100px) {
+  canvas[data-street] {
+    --cell: 5px;
+  }
+}
+
+@container (min-width: 1300px) {
+  canvas[data-street] {
+    --cell: 6px;
+  }
+}
+
+/* Room over the canvas for a speech bubble. Where the cells are big there is
+   sky enough above everyone's heads for it, and the street can sit close
+   under the headline. At night the sky starts under the headroom, so a bubble
+   up there is on paper. */
+[data-street-frame] {
+  container: street-frame / inline-size;
+}
+
+[data-street-root] {
+  --headroom: 90px;
+  padding-top: var(--headroom);
+}
+
+[data-street-root][data-night] {
+  background: linear-gradient(
+    var(--paper) 0 var(--headroom),
+    var(--night) 0
+  );
+}
+
+@container street-frame (min-width: 640px) {
+  [data-street-root] {
+    --headroom: 118px;
+  }
+}
+
+@container street-frame (min-width: 1300px) {
+  [data-street-root] {
+    --headroom: 24px;
+  }
+}
+
+/* On a phone the first draft is much taller than the headline it becomes.
+   The sheet holds no more than the headline's height plus what the draft
+   needs beyond the street's headroom (90px, less the 12px gap), so the draft's
+   tail runs into that headroom while it plays, when the street's bubble is
+   hidden, and the finished headline sits close over the street. */
+@media (width < 640px) {
+  [data-draft-sizer],
+  [data-hero-sheet] > h1[data-drafting] {
+    margin-bottom: -78px;
+  }
+}
+
+/* The hero's headline, before the script that edits it has started. With a
+   script coming and motion allowed, the first thing seen should be the first
+   draft, not the finished headline about to be swapped for it, so the
+   headline waits, in its reserved space, for the script to say which. If the
+   script never arrives it shows anyway. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-hero-sheet]:not([data-live]) > h1 {
     opacity: 0;
+    animation: hero-late 0s 2.5s forwards;
   }
-  8% {
+}
+
+@keyframes hero-late {
+  to {
     opacity: 1;
   }
+}
+
+/* The stamp lands. Stepped, like everything else that moves here. */
+@keyframes thump {
+  from {
+    transform: rotate(-7deg) scale(1.8);
+  }
   to {
-    transform: none;
+    transform: rotate(-7deg) scale(1);
   }
 }
 
-/* The only continuous motion on the page, and a slow one. */
-@media (prefers-reduced-motion: no-preference) {
-  .tally {
-    animation: tally 2.6s ease-in-out infinite;
-  }
-}
+/*
+  ---break---
+*/
 
-@keyframes tally {
-  50% {
-    opacity: 0.55;
-  }
-}
+/* ---- Entrances ---- */
 
 /* Entrances. Content is visible by default; a browser with view timelines adds
    the rise on top. Scroll-driven, so landing partway down needs no special case
@@ -671,37 +459,11 @@ html {
   }
 }
 
-/* Named for the length switch only. See setPageLength for why not always. */
-.view-switching #hero {
-  view-transition-name: hero;
-}
-.view-switching #about {
-  view-transition-name: about;
-}
-.view-switching #work {
-  view-transition-name: work;
-}
-.view-switching #projects {
-  view-transition-name: projects;
-}
-.view-switching #other {
-  view-transition-name: other;
-}
-.view-switching #contact {
-  view-transition-name: contact;
-}
-
-::view-transition-group(*) {
-  animation-duration: 0.45s;
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* Scrolls only as a last resort at the narrowest widths, so no track to show. */
-.no-scrollbar {
-  scrollbar-width: none;
-}
-
 /* ---- Paper ---- */
+
+/* The CV on A4. It keeps the look of the CV Steve made by hand in Pages: three
+   colour blocks beside the name, grey headings, small capitals over each role,
+   Avenir Next where the machine has it. `public/cv.pdf` is this, printed. */
 
 .print-cv {
   display: none;
@@ -709,12 +471,11 @@ html {
 
 @page {
   size: A4;
-  margin: 16mm 17mm;
+  margin: 15mm;
 }
 
 @media print {
-  /* next-themes sets color-scheme inline, which paints the page margins dark
-     however white the document is. */
+  /* The printed page is white, not the site's paper. */
   :root {
     color-scheme: light !important;
   }
@@ -732,68 +493,98 @@ html {
 
   .print-cv {
     display: block;
-    color: #111;
-    font-size: 9.5pt;
-    line-height: 1.42;
+    color: #000;
+    font-family: "Avenir Next", var(--font-sans), sans-serif;
+    font-size: 10pt;
+    line-height: 1.4;
+  }
+
+  .print-cv header {
+    padding-top: 6mm;
   }
 
   .print-cv h1 {
-    font-family: var(--font-display);
-    font-size: 32pt;
+    display: flex;
+    align-items: center;
+    gap: 11pt;
+    color: #606060;
+    font-family: "Helvetica Neue", Helvetica, Arial, var(--font-sans), sans-serif;
+    font-size: 18.5pt;
     font-weight: 700;
-    line-height: 1.05;
-    letter-spacing: -0.02em;
+    line-height: 1.2;
   }
 
-  .print-cv header p {
-    font-size: 10.5pt;
-    margin-top: 2pt;
+  .print-cv h1 svg {
+    width: 35pt;
+    height: 11pt;
   }
 
   .print-cv-contact {
-    color: #444;
+    margin-top: 12pt;
+    line-height: 1.6;
+  }
+
+  .print-cv a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 1.5pt;
   }
 
   .print-cv h2 {
-    font-family: var(--font-display);
+    color: #606060;
     font-size: 14pt;
-    font-weight: 700;
-    color: #9c2a32;
-    margin: 11pt 0 3pt;
+    font-weight: 500;
+    line-height: 1.3;
+    margin: 17pt 0 3pt;
     break-after: avoid;
   }
 
   .print-cv section > p + p {
-    margin-top: 3pt;
+    margin-top: 4pt;
   }
 
+  /* A label, then what it covers, on one line that wraps. */
   .print-cv dl > div {
-    display: grid;
-    grid-template-columns: 34mm 1fr;
-    gap: 3mm;
+    line-height: 1.5;
+  }
+
+  .print-cv dt,
+  .print-cv dd {
+    display: inline;
   }
 
   .print-cv dt {
     font-weight: 700;
   }
 
+  /* The small capitals over a role: what, where, when. A shade darker than the
+     hand-made one, so that it passes 4.5:1 on white. */
   .print-cv h3 {
-    font-size: 10pt;
+    color: #707070;
+    font-size: 8pt;
     font-weight: 700;
-  }
-
-  .print-cv-dates {
-    color: #444;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    break-after: avoid;
   }
 
   .print-cv-role {
-    margin-bottom: 6pt;
+    margin-bottom: 11pt;
     break-inside: avoid;
+  }
+
+  .print-cv-role:last-child {
+    margin-bottom: 0;
   }
 
   .print-cv ul {
     list-style: disc;
-    padding-left: 12pt;
+    padding-left: 10.5pt;
     margin-top: 2pt;
+  }
+
+  .print-cv li {
+    margin-top: 1.5pt;
+    break-inside: avoid;
   }
 }

@@ -5,24 +5,40 @@ const GROUPS = [...new Set(DATA.skills.map((skill) => skill.group))];
 const bullets = (description: string | string[] | undefined) =>
   Array.isArray(description) ? description : description ? [description] : [];
 
+const SITE = DATA.shortUrl.replace("https://", "");
+
+/** "September 2010" as "2010": a degree is dated by its years. */
+const year = (date: string) => date.split(" ").at(-1);
+
 /**
  * What the page turns into on paper. A dedicated document rather than a print
- * stylesheet fighting the screen layout: nothing in a poster-sized hero, a
- * full-bleed photograph or a contact form belongs on A4, and restyling them away
- * one by one is how print styles rot.
+ * stylesheet fighting the screen layout: nothing in a poster-sized hero or a
+ * pixel street belongs on A4, and restyling them away one by one is how print
+ * styles rot.
  *
- * Every word comes from resume.tsx, so it cannot disagree with the site. It is
+ * It looks like the CV Steve made by hand (the Paper block in globals.css),
+ * and `public/cv.pdf` is this document printed, so the download cannot
+ * disagree with the site: every word comes from resume.tsx. It is
  * `display: none` on screen, so it is not read out twice.
  */
 export const PrintCv = () => (
   <article className="print-cv">
     <header>
-      <h1>{DATA.name}</h1>
-      <p>{DATA.description}</p>
-      <p className="print-cv-contact">
-        {DATA.contact.email} · {DATA.location} ·{" "}
-        {DATA.url.replace("https://", "")}
-      </p>
+      <h1>
+        <svg viewBox="0 0 35 11" aria-hidden="true">
+          <rect width="11" height="11" fill="#fec700" />
+          <rect x="12" width="11" height="11" fill="#ff4013" />
+          <rect x="24" width="11" height="11" fill="#00a3da" />
+        </svg>
+        {DATA.name}
+      </h1>
+      <address className="print-cv-contact not-italic">
+        <a href={`mailto:${DATA.contact.email}`}>{DATA.contact.email}</a>
+        <br />
+        {DATA.location}
+        <br />
+        <a href={DATA.shortUrl}>{SITE}</a>
+      </address>
     </header>
 
     <section>
@@ -37,12 +53,12 @@ export const PrintCv = () => (
       <dl>
         {GROUPS.map((group) => (
           <div key={group}>
-            <dt>{group}</dt>
+            <dt>{group}:</dt>{" "}
             <dd>
               {DATA.skills
                 .filter((skill) => skill.group === group)
                 .map((skill) => skill.name)
-                .join(", ")}
+                .join("\u2002·\u2002")}
             </dd>
           </div>
         ))}
@@ -54,11 +70,9 @@ export const PrintCv = () => (
       {DATA.work.map((role) => (
         <div key={`${role.company}-${role.start}`} className="print-cv-role">
           <h3>
-            {role.title}, {role.company}
+            {role.title}, {role.company} · {role.start} to{" "}
+            {role.end ?? "present"}
           </h3>
-          <p className="print-cv-dates">
-            {role.start} to {role.end ?? "present"}
-          </p>
           <ul>
             {bullets(role.description).map((line) => (
               <li key={line}>{line}</li>
@@ -72,10 +86,10 @@ export const PrintCv = () => (
       <h2>Education</h2>
       {DATA.education.map((education) => (
         <div key={education.school} className="print-cv-role">
-          <h3>{education.degree}</h3>
-          <p className="print-cv-dates">
-            {education.school}, {education.start} to {education.end}
-          </p>
+          <h3>
+            {education.degree}, {education.school} · {year(education.start)} to{" "}
+            {year(education.end)}
+          </h3>
         </div>
       ))}
     </section>

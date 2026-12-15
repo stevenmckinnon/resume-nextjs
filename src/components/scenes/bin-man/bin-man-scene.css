@@ -1,0 +1,23 @@
+/* The tile's frame for Bin Man's collect demo. binman.css (the look) and collect.css (the demo) are Bin Man's
+   own files, copied as they are; this one only resizes the window to 504 × 315 and takes the demo's phone
+   values (the short strip, one-line rows, the 46px bar) at that size. */
+
+.scene-binman .bm-collect .bmc-win { width: 504px; height: 315px; }
+.scene-binman .bm-collect .bmc-main { width: 504px; height: 100%; }
+.scene-binman .bm-collect .bmc-strip { height: 129px; }
+.scene-binman .bm-collect .bmc-bubble { top: 2px; padding: 5px 8px 6px; line-height: 1.3; }
+.scene-binman .bm-collect .bmc-list {
+  padding: 0 8px;
+  background: repeating-linear-gradient(to bottom, transparent 0 34px, #292929 34px 68px) 0 0 / 100% 100% no-repeat;
+}
+.scene-binman .bm-collect .bmc-row { height: 34px; }
+.scene-binman .bm-collect .bmc-kerb { height: 46px; padding: 0 12px 0 14px; gap: 8px; }
+/* The site's .pixel rule, for his face on the confirmation */
+.scene-binman .bm-pixel { image-rendering: pixelated; }
+
+/* At rest in a tile the demo's pointer would sit beside the visitor's own: it shows while the scene plays.
+   On a screen with no hover the scene plays once when it is first seen, pointer and all. */
+@media (hover: hover) {
+  .scene-binman .ss-cursor { transition: opacity 0.2s ease; }
+  .scene-binman:not(:hover) .ss-cursor { opacity: 0; }
+}

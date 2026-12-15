@@ -42,23 +42,11 @@ const eslintConfig = [
       "better-tailwindcss/enforce-consistent-line-wrapping": "off",
       "better-tailwindcss/no-unnecessary-whitespace": "off",
 
-      // Hand-written in globals.css because they need keyframes, range-input
-      // pseudo-elements or print rules that utilities cannot express.
+      // Hand-written in globals.css because they need keyframes or print rules
+      // that utilities cannot express.
       "better-tailwindcss/no-unknown-classes": [
         "error",
-        {
-          ignore: [
-            "^hero-name$",
-            "^docking-name$",
-            "^scrub",
-            "^tally$",
-            "^reveal",
-            "^print-cv",
-            "^no-scrollbar$",
-            // Sonner styles itself from this class name.
-            "^toaster$",
-          ],
-        },
+        { ignore: ["^reveal", "^print-cv"] },
       ],
     },
     settings: {
@@ -78,14 +66,6 @@ const eslintConfig = [
     },
   },
   {
-    // The email template configures its own Tailwind theme inline, so the
-    // project theme the rule resolves from does not know its colour names.
-    files: ["src/components/emails/**/*.tsx"],
-    rules: {
-      "better-tailwindcss/no-unknown-classes": "off",
-    },
-  },
-  {
     ignores: [
       "node_modules/**",
       ".next/**",
@@ -94,6 +74,8 @@ const eslintConfig = [
       "build/**",
       "coverage/**",
       "next-env.d.ts",
+      // The Stageshow kit, vendored as it ships: linted in its own repository.
+      "src/stageshow/**",
     ],
   },
 ];

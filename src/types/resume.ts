@@ -1,84 +1,36 @@
-import { IconProps } from "@/components/icons";
-import {
-  SiNextdotjs,
-  SiReact,
-  SiJavascript,
-  SiTypescript,
-  SiTailwindcss,
-  SiBetterauth,
-  SiCloudinary,
-  SiPostgresql,
-  SiVercel,
-  SiShadcnui,
-  SiClaude,
-  SiSupabase,
-  SiSwift,
-  SiSqlite,
-} from "@icons-pack/react-simple-icons";
-
-import type { JSX } from "react";
-
-export const iconMap = {
-  nextjs: SiNextdotjs,
-  react: SiReact,
-  javascript: SiJavascript,
-  typescript: SiTypescript,
-  tailwindcss: SiTailwindcss,
-  betterauth: SiBetterauth,
-  cloudinary: SiCloudinary,
-  postgresql: SiPostgresql,
-  vercel: SiVercel,
-  shadcn: SiShadcnui,
-  claude: SiClaude,
-  supabase: SiSupabase,
-  swift: SiSwift,
-  swiftui: SiSwift,
-  sqlite: SiSqlite,
-} as const;
-
 export type SocialLink = {
   name: string;
   url: string;
-  icon: React.ComponentType<IconProps>; // Use React.ComponentType for icon components
+  /** Listed as a `sameAs` profile in the page's structured data. */
   navbar?: boolean;
 };
 
 export type Contact = {
   email: string;
   social: {
-    [key: string]: SocialLink; // Index signature for dynamic social media keys
+    [key: string]: SocialLink;
   };
 };
 
 export type WorkExperience = {
   company: string;
-  /** Used where the full name will not fit, such as a timeline clip. */
+  /** Used where the full name is more than the sentence needs. */
   shortName?: string;
   href: string;
-  badges?: string[]; // Or a more specific badge type if needed
   location?: string;
   title: string;
-  logoUrl: string;
   start: string;
-  end?: string; // Optional end date
+  /** Absent for the role he is in now. */
+  end?: string;
   description?: string | string[];
-  defaultExpanded?: boolean;
 };
 
 export type EducationItem = {
   school: string;
   href: string;
   degree: string;
-  logoUrl: string;
   start: string;
   end: string;
-  defaultExpanded: boolean;
-};
-
-export type ProjectLink = {
-  type: string;
-  href: string;
-  icon: JSX.Element; // Use JSX.Element for the actual icon JSX
 };
 
 export type Skill = {
@@ -92,30 +44,27 @@ export type Highlight = {
   label: string;
 };
 
+export type PillarId = "ai" | "developer-tooling" | "component-libraries";
+
 /**
- * The expanded view of a project, shown in a dialog rather than on its own
- * route. A side project is worth a few paragraphs, and a full page navigation
- * for a few paragraphs reads as an empty page however well it animates.
- *
- * Every field is optional. The dialog is worth opening without any of them,
- * because it shows the screenshot at a size where it can actually be read,
- * and each block renders only when its content exists — so a half-written
- * entry is a shorter dialog, not one full of empty headings.
+ * One of the three things the day job is made of. `atWork` is the day job's
+ * side of it, which cannot be shown.
  */
-export type ProjectDetails = {
-  /** One sentence under the title. The reason to keep reading. */
-  standfirst?: string;
-  /** e.g. "2025". Shown in the meta row. */
-  year?: string;
-  /** e.g. "Design and build". Shown in the meta row. */
-  role?: string;
-  /** Ordered prose. Heading plus one or more paragraphs. */
-  sections?: { heading: string; body: string[] }[];
+export type Pillar = {
+  id: PillarId;
+  name: string;
+  atWork: string;
 };
 
 export type Project = {
   name: string;
   description: string;
+  /**
+   * The home page's text for it, where the description is written for
+   * somewhere else (the print CV, the markdown, the MCP server): at most 160
+   * characters on a card, about 120 in a row under Also shipped.
+   */
+  standfirst?: string;
   website: string;
   /** Absent for closed-source work. The Source link is skipped, not broken. */
   github?: string;
@@ -124,41 +73,42 @@ export type Project = {
   /** Where it runs, e.g. "Web", "macOS", "iPhone · iPad · Apple TV". */
   platform?: string;
   /**
-   * "product" gets an image tile: things people actually use. "build" (the
-   * default) gets one row in the compact list beneath. The list exists so a
-   * new side project lands in a tier instead of growing the image grid.
+   * Gets a card with its picture on the home page, in the order the projects
+   * are listed. One without is a line under Also shipped, so a new side
+   * project lands there by default and the cards stop multiplying.
    */
-  kind?: "product" | "build";
-  defaultExpanded: boolean;
-  logoUrl?: string;
-  icon?: string;
-  tags?: (keyof typeof iconMap)[];
+  featured?: boolean;
+  /**
+   * `false` keeps it off the home page's Also shipped list. The print CV, the
+   * markdown and the MCP server still list it.
+   */
+  listed?: boolean;
+  /** The command that installs it, offered with a copy button on its card. */
+  install?: string;
+  /** The card's picture. Only a featured project needs one. */
   image?: string;
+  /** What the picture shows, for anyone who cannot see it. */
+  imageAlt?: string;
   /**
-   * Rendered as a live, interactive block instead of a screenshot tile, and
-   * skipped by the tile grid so it doesn't appear twice. Only set this where a
-   * real running demo exists — the flag decides layout, not just styling.
+   * A demo that plays on the card, ported from the product's own site. The
+   * `image` stays as its poster: what shows before the scene loads and with
+   * reduced motion.
    */
-  liveDemo?: boolean;
-  /**
-   * Extra prose for the project dialog. Absent is fine: every tile opens a
-   * dialog regardless, since the enlarged screenshot is the baseline reason
-   * to open one.
-   */
-  details?: ProjectDetails;
+  scene?: "dashbar" | "bin-man" | "snag";
 };
 
 export type Resume = {
   name: string;
-  initials: string;
+  /** The site's main address: metadata, the share card, the footer. */
   url: string;
+  /** The same site at its short address. The CV prints this one. */
+  shortUrl: string;
   location: string;
-  locationLink: string;
   description: string;
   summary: string;
-  avatarUrl: string;
   skills: Skill[];
   highlights: Highlight[];
+  pillars: Pillar[];
   contact: Contact;
   work: WorkExperience[];
   education: EducationItem[];

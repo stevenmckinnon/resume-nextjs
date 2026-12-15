@@ -1,15 +1,10 @@
-import { WebMCP } from "@/components/webmcp";
-import { Colophon } from "@/components/colophon";
-import { CommandPaletteProvider } from "@/components/command-palette";
-import { Mixer } from "@/components/mixer";
-import { MotionProvider } from "@/components/motion-provider";
+import { SceneKeeper } from "@/components/crew/scene-keeper";
 import { PrintCv } from "@/components/print-cv";
-import { ThemeProvider } from "@/components/theme-provider";
-import { ProjectDialogProvider } from "@/components/project-dialog";
-import { Toaster } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import { WebMCP } from "@/components/webmcp";
 import { DATA } from "@/data/resume";
-import { PAGE_LENGTH_SCRIPT } from "@/lib/page-length-script";
+import { SCENE_PAPER, SCENE_SCRIPT } from "@/lib/scene-script";
 import { cn } from "@/lib/utils";
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
@@ -19,9 +14,10 @@ import "./globals.css";
 
 // Self-hosted rather than through next/font/google, whose Turbopack loader
 // intermittently failed both `next dev` and `next build` here with "queries have
-// exactly one entry". Both are variable fonts, cut to the latin subset, under the
-// SIL Open Font License. Archivo and Archivo Narrow are one family, so the body
-// and the headings share their shapes and only the width changes.
+// exactly one entry". All four are cut to the latin subset and are under the SIL
+// Open Font License; each licence sits beside its file. They are the faces the
+// two apps' own sites use: Bin Man's pixel face and body face, Snag's display
+// face and code face.
 //
 // These deliberately do NOT claim the --font-sans / --font-mono names. Those are
 // Tailwind theme tokens, and a token defined as `var(--font-sans)` that resolves
@@ -29,25 +25,41 @@ import "./globals.css";
 // is dropped and the typeface silently never applies. Keep the loader variables
 // and the theme tokens on separate names, and map one to the other in
 // globals.css.
-const fontSans = localFont({
-  src: "./fonts/Archivo-latin.woff2",
-  weight: "100 900",
-  variable: "--font-archivo",
+const fontBody = localFont({
+  src: "./fonts/AtkinsonHyperlegibleNext-latin.woff2",
+  weight: "200 800",
+  variable: "--font-atkinson",
   display: "swap",
 });
 
+// Carries its optical size axis, so the headline is drawn in the display cut
+// and a line in a card in the text cut, from one file.
 const fontDisplay = localFont({
-  src: "./fonts/ArchivoNarrow-latin.woff2",
-  weight: "400 700",
-  variable: "--font-archivo-narrow",
+  src: "./fonts/BricolageGrotesque-latin.woff2",
+  weight: "200 800",
+  variable: "--font-bricolage",
   display: "swap",
 });
 
+const fontPixel = localFont({
+  src: "./fonts/Silkscreen-latin.woff2",
+  weight: "400",
+  variable: "--font-silkscreen",
+  display: "swap",
+});
+
+const fontCode = localFont({
+  src: "./fonts/MartianMono-latin.woff2",
+  weight: "100 800",
+  variable: "--font-martian",
+  display: "swap",
+  preload: false,
+});
+
+// The page's paper, whatever the system is set to: day paper as sent, and
+// SceneKeeper changes it to the night's when the page shows the evenings.
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
-  ],
+  themeColor: SCENE_PAPER.day,
 };
 
 export const metadata: Metadata = {
@@ -129,14 +141,25 @@ export default function RootLayout({
 }>) {
   return (
     // The font variables live on <html> rather than <body> so the
-    // `html { @apply font-sans }` rule in globals.css can resolve them.
+    // `html { @apply font-sans }` rule in globals.css can resolve them. The
+    // script in <head> may set data-scene before React hydrates, which is
+    // what suppressHydrationWarning is for: that attribute only.
     <html
-      lang="en"
-      className={cn(fontSans.variable, fontDisplay.variable)}
+      lang="en-GB"
       suppressHydrationWarning
+      className={cn(
+        fontBody.variable,
+        fontDisplay.variable,
+        fontPixel.variable,
+        fontCode.variable,
+      )}
     >
-      <body className="bg-background selection:bg-primary selection:text-primary-foreground relative mx-auto min-h-dvh pb-14 font-sans antialiased md:pb-0">
-        <script dangerouslySetInnerHTML={{ __html: PAGE_LENGTH_SCRIPT }} />
+      <head>
+        {/* A returning visitor who chose the evenings gets them on the first
+            paint, not after the page has loaded. */}
+        <script dangerouslySetInnerHTML={{ __html: SCENE_SCRIPT }} />
+      </head>
+      <body className="bg-background text-foreground selection:bg-hivis selection:text-on-hivis relative mx-auto min-h-dvh font-sans antialiased">
         {/* Controls that do nothing without a script should not be offered
             without one. The content they sit over is all there regardless. */}
         <noscript>
@@ -146,30 +169,20 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: PERSON_JSON_LD }}
         />
-        <ThemeProvider enableSystem attribute="class" defaultTheme="dark">
-          <MotionProvider>
-            <TooltipProvider delay={0}>
-              <CommandPaletteProvider>
-                <ProjectDialogProvider>
-                  <a
-                    href="#content"
-                    className="focus:bg-background focus:text-foreground focus:border-border sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-100 focus:rounded-md focus:border focus:px-4 focus:py-2 focus:shadow-lg"
-                  >
-                    Skip to content
-                  </a>
+        <a
+          href="#content"
+          className="focus:bg-hivis focus:text-on-hivis focus:shadow-px sr-only font-bold focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-100 focus:px-3 focus:py-2"
+        >
+          Skip to content
+        </a>
 
-                  <Mixer />
-                  <main id="content" className="relative flex h-full flex-col">
-                    {children}
-                  </main>
-                  <Colophon />
-                  <PrintCv />
-                  <Toaster />
-                </ProjectDialogProvider>
-              </CommandPaletteProvider>
-            </TooltipProvider>
-          </MotionProvider>
-        </ThemeProvider>
+        <SceneKeeper />
+        <SiteHeader />
+        <main id="content" className="relative flex h-full flex-col">
+          {children}
+        </main>
+        <SiteFooter />
+        <PrintCv />
         <Analytics />
         <WebMCP />
       </body>

@@ -1,7 +1,7 @@
 import { CopyCommand } from "@/components/crew/copy-command";
 import { cn } from "@/lib/utils";
 import { DATA } from "@/data/resume";
-import { LABEL, Wrap } from "./kit";
+import { LABEL, LIFTED, Wrap } from "./kit";
 
 /** Where the source is: the link the site's own project entry gives. */
 export const SOURCE =
@@ -69,7 +69,9 @@ export const Made = () => {
       className="scroll-mt-6 pt-24"
     >
       <Wrap>
-        <div className="border-ink bg-card shadow-lift border-3 px-6 pt-6 pb-2 sm:px-8">
+        <div
+          className={cn(LIFTED, "bg-card shadow-lift px-6 pt-6 pb-2 sm:px-8")}
+        >
           <h2
             id="made-heading"
             className="font-display text-2xl/tight font-bold tracking-[-0.01em]"

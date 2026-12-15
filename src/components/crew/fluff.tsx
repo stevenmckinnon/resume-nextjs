@@ -665,7 +665,9 @@ export function Fluff({
               className={cn("col-start-1 row-start-1", running && "invisible")}
               aria-hidden={running || undefined}
             >
-              Play it again
+              {/* Short on a phone, so it stays on the switch's row. */}
+              <span className="sm:hidden">Replay</span>
+              <span className="max-sm:hidden">Play it again</span>
               <span className="sr-only">: the crab edits my first draft</span>
             </span>
           </button>

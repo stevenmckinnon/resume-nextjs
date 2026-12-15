@@ -63,12 +63,16 @@ export const Things = () => {
               }
               lead={index === 0}
               // The lead keeps room under it for the crab on the card below.
-              className={cn(index === 0 && "min-[800px]:col-span-2 min-[800px]:mb-10")}
+              className={cn(
+                index === 0 && "min-[800px]:col-span-2 min-[800px]:mb-18",
+              )}
             />
           ))}
         </div>
 
-        <h3 className={cn(LABEL, "mt-12 leading-tight sm:mt-14")}>Also shipped</h3>
+        <h3 className={cn(LABEL, "mt-12 leading-tight sm:mt-14")}>
+          Also shipped
+        </h3>
         <ul className="border-ink mt-3 border-b-3">
           {others.map((project) => (
             <li

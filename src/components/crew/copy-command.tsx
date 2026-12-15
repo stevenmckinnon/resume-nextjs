@@ -29,7 +29,8 @@ export function CopyCommand({ command }: { command: string }) {
   };
 
   return (
-    <div className="bg-well shadow-px-2 flex items-stretch">
+    // The two pixel margin is the room its drawn border needs.
+    <div className="bg-well shadow-px-2 m-[2px] flex items-stretch">
       <code
         ref={code}
         className="font-code text-on-well min-w-0 flex-1 p-3 text-[11.5px]/[1.6] wrap-anywhere"

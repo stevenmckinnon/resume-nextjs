@@ -254,8 +254,14 @@ export function layoutVignette(
     }));
   } else if (vignette === "street") {
     const across = row * BUILDING_PITCH - 2;
+    // Side by side an upper terrace ends with its row, or it would run into
+    // the drawing next door. Stacked it runs the width, as the ground does.
     for (let terrace = 1; terrace < terraces; terrace++)
-      scene.ledges.push([LEFT - 2, ground - terrace * TERRACE, across + 4]);
+      scene.ledges.push(
+        strip
+          ? [LEFT - 2, ground - terrace * TERRACE, across + 4]
+          : [0, ground - terrace * TERRACE, columns],
+      );
     scene.buildings = STOREYS.map((storeys, index) => {
       const building: Building = {
         x: LEFT + (index % row) * BUILDING_PITCH,

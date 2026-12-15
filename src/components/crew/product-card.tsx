@@ -1,6 +1,7 @@
 "use client";
 
 import { ProjectScene, type SceneHandle } from "@/components/project-scene";
+import { LIFTED } from "@/components/sections/kit";
 import { cn } from "@/lib/utils";
 import type { Project } from "@/types/resume";
 import Image from "next/image";
@@ -32,6 +33,9 @@ type ProductCardProps = {
   className?: string;
 };
 
+const LEAD_SIZES = "(min-width: 1160px) 670px, (min-width: 900px) 58vw, 92vw";
+const SIZES = "(min-width: 1160px) 550px, (min-width: 800px) 46vw, 92vw";
+
 const external = (href: string) =>
   href.startsWith("/") ? {} : { target: "_blank", rel: "noopener noreferrer" };
 
@@ -52,10 +56,11 @@ export function ProductCard({
   return (
     <article
       className={cn(
-        "bg-card shadow-lift relative flex min-w-0 flex-col",
+        "bg-card shadow-lift @container relative flex min-w-0 flex-col",
+        LIFTED,
         lead && "min-[900px]:flex-row",
         // One to a row, a card with somebody sitting on it needs room above for them.
-        sitter && !lead && "max-[799px]:mt-18",
+        sitter && !lead && "max-[799px]:mt-24",
         className,
       )}
     >
@@ -89,11 +94,7 @@ export function ProductCard({
             src={project.image}
             alt={project.imageAlt ?? ""}
             fill
-            sizes={
-              lead
-                ? "(min-width: 1160px) 670px, (min-width: 900px) 58vw, 92vw"
-                : "(min-width: 1160px) 550px, (min-width: 800px) 46vw, 92vw"
-            }
+            sizes={lead ? LEAD_SIZES : SIZES}
             className={project.scene ? "object-cover" : "object-contain"}
           />
         )}
@@ -105,10 +106,11 @@ export function ProductCard({
       <div
         className={cn(
           "flex min-w-0 flex-1 flex-col gap-2.5 px-4 pt-4 pb-4.5 sm:px-5 sm:pb-5",
-          lead && "min-[900px]:justify-center min-[900px]:gap-3.5 min-[900px]:p-8",
+          lead &&
+            "min-[900px]:justify-center min-[900px]:gap-3.5 min-[900px]:p-8",
         )}
       >
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div className="flex flex-wrap items-center gap-3">
           <h3
             className={cn(
               "font-display text-3xl/[1.05] font-extrabold tracking-[-0.02em]",
@@ -123,7 +125,7 @@ export function ProductCard({
               {project.name}
             </a>
           </h3>
-          <span className="bg-paper-2 font-code shadow-px-2 px-2 py-1.5 text-xs/none font-medium tracking-[0.06em] uppercase">
+          <span className="bg-paper-2 font-code shadow-px-2 m-[2px] px-2 py-1.5 text-xs/none font-medium tracking-[0.06em] uppercase">
             {tag}
           </span>
           {project.scene && (
@@ -132,11 +134,11 @@ export function ProductCard({
               data-needs-js
               onClick={() => scene.current?.replay()}
               // With reduced motion the scene never mounts, so there is nothing to replay.
-              className="font-code hover:text-stamp ml-auto cursor-pointer px-0.5 py-2 text-xs/none font-medium tracking-[0.06em] uppercase underline underline-offset-[3px] motion-reduce:hidden"
+              className="font-code hover:text-stamp ml-auto cursor-pointer py-2 pl-0.5 text-xs/none font-medium tracking-[0.06em] uppercase underline underline-offset-[3px] motion-reduce:hidden"
             >
-              {/* Short on a phone, so it stays on the name's line. */}
-              <span className="sm:hidden">Replay</span>
-              <span className="max-sm:hidden">Play it again</span>
+              {/* Short in a narrow card, so it stays on the name's line. */}
+              <span className="@min-[480px]:hidden">Replay</span>
+              <span className="@max-[479.9px]:hidden">Play it again</span>
               <span className="sr-only">: the {project.name} demo</span>
             </button>
           )}
@@ -158,7 +160,7 @@ export function ProductCard({
                 <a
                   href={project.website}
                   {...external(project.website)}
-                  className="font-code hover:text-stamp mt-4 hidden py-1 min-[900px]:inline-block text-xs/none font-medium tracking-[0.06em] uppercase underline underline-offset-[3px]"
+                  className="font-code hover:text-stamp mt-4 hidden py-1 text-xs/none font-medium tracking-[0.06em] uppercase underline underline-offset-[3px] min-[900px]:inline-block"
                 >
                   {project.linkLabel ?? "Visit"}
                   <span className="sr-only">: {project.name}</span>
@@ -169,7 +171,7 @@ export function ProductCard({
             <a
               href={project.website}
               {...external(project.website)}
-              className="bg-card font-pixel shadow-lift-2 hover:bg-hivis hover:text-on-hivis active:shadow-px-2 inline-block px-3.5 py-3 text-[13px]/none no-underline transition-[translate,box-shadow] duration-75 ease-[steps(2)] active:translate-[3px] motion-reduce:transition-none"
+              className="bg-card font-pixel shadow-lift-2 hover:bg-hivis hover:text-on-hivis active:shadow-px-2 m-[2px] inline-block px-3.5 py-3 text-[13px]/none no-underline transition-[translate,box-shadow] duration-75 ease-[steps(2)] active:translate-[3px] motion-reduce:transition-none"
             >
               {project.linkLabel ?? "Visit"}
               <span className="sr-only">: {project.name}</span>

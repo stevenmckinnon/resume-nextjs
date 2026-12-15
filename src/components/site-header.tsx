@@ -40,7 +40,8 @@ export const SiteHeader = () => (
         href="/api/cv"
         className={pixelButton(
           "hi",
-          "px-3.5 text-sm/[1.1] whitespace-nowrap sm:px-5 sm:text-base/[1.1]",
+          // Its drop is six pixels past its border: kept inside the page's margin.
+          "mr-[9px] px-3.5 text-sm/[1.1] whitespace-nowrap sm:px-5 sm:text-base/[1.1]",
         )}
       >
         Download CV

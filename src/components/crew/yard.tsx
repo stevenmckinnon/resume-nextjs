@@ -17,13 +17,14 @@ const PICTURE =
   "A pixel drawing of the day job in three parts: a site office and a yard of parts with the eight engineers Steve leads in hi-vis in front of it; twenty buildings made of the same parts, one still in scaffolding; and ten mismatched sheds with paths that lead into one documentation building.";
 
 /** The figure's column on a wide screen: under its own drawing, in the same proportions as the layout's. */
-const WIDE = "@min-[831px]:grid-cols-[92fr_104fr_81fr] @min-[831px]:gap-y-0";
+const WIDE =
+  "@min-[831px]:grid-cols-[92fr_104fr_81fr] @min-[831px]:gap-x-0 @min-[831px]:gap-y-0";
 
 /**
  * The day job, drawn, since there are no screenshots of it: the yard, the
  * street and the sheds, each on its own canvas with its figure under it. Side
  * by side on a wide screen, standing on one ground line; stacked on a narrow
- * one. The canvases are decoration, described once in words for a screen
+ * one, where the three figures share one column so their labels line up. The canvases are decoration, described once in words for a screen
  * reader; the figures are text.
  *
  * Each canvas has its height from CSS (`YARD_HEIGHTS`, by the width of the
@@ -97,7 +98,7 @@ export function Yard({ figures }: { figures: Record<Vignette, Figure> }) {
   return (
     <div ref={root} className="@container mt-10">
       <p className="sr-only">{PICTURE}</p>
-      <dl className={`grid gap-y-9 ${WIDE}`}>
+      <dl className={`grid grid-cols-[auto_1fr] gap-x-4 gap-y-9 ${WIDE}`}>
         {VIGNETTES.map((vignette) => {
           const { value, label } = figures[vignette];
           return (
@@ -106,7 +107,7 @@ export function Yard({ figures }: { figures: Record<Vignette, Figure> }) {
             // grid puts them back in the order they are seen.
             <div
               key={vignette}
-              className="grid grid-cols-[auto_1fr] content-start items-baseline gap-x-4 @min-[831px]:grid-cols-1"
+              className="col-span-full grid grid-cols-subgrid content-start items-baseline @min-[831px]:col-span-1 @min-[831px]:grid-cols-1"
             >
               <dt className="col-start-2 row-start-2 font-semibold @min-[831px]:col-start-1 @min-[831px]:row-start-3 @min-[831px]:mt-2 @min-[831px]:pr-6">
                 {label}

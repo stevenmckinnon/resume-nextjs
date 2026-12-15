@@ -37,7 +37,13 @@ describe("the home page", () => {
   it("offers the install command for the apps that have one", () => {
     render(<Page />);
     for (const project of DATA.projects.filter((each) => each.install)) {
-      expect(screen.getByText(project.install!)).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          (_, element) =>
+            element?.tagName === "CODE" &&
+            element.textContent === project.install,
+        ),
+      ).toBeInTheDocument();
     }
   });
 

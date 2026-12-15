@@ -130,6 +130,12 @@ export const STRIP_SHARE: Record<Vignette, number> = {
 export const STRIP_COLUMNS =
   STRIP_SHARE.yard + STRIP_SHARE.street + STRIP_SHARE.sheds;
 
+/**
+ * Stacked with terraces of ten, every canvas is the street's width, so the
+ * three ground lines end together and none runs on past its drawing.
+ */
+const STACKED = LEFT + WIDTHS.street + 2;
+
 /** On a wide screen all three share one ground line, this far down. */
 const STRIP_GROUND = 50;
 
@@ -139,28 +145,33 @@ const STRIP_GROUND = 50;
  * all three share, in CSS pixels; the test checks these agree with the layout.
  */
 export const YARD_HEIGHTS: Record<Vignette, string> = {
-  yard: "h-[132px] @min-[408px]:h-[176px] @min-[831px]:h-[159px] @min-[1108px]:h-[212px]",
+  yard: "h-[132px] @min-[408px]:h-[176px] @min-[510px]:h-[220px] @min-[612px]:h-[264px] @min-[714px]:h-[308px] @min-[816px]:h-[352px] @min-[831px]:h-[159px] @min-[1108px]:h-[212px]",
   street:
-    "h-[306px] @min-[306px]:h-[156px] @min-[408px]:h-[208px] @min-[831px]:h-[159px] @min-[1108px]:h-[212px]",
+    "h-[306px] @min-[306px]:h-[156px] @min-[408px]:h-[208px] @min-[510px]:h-[260px] @min-[612px]:h-[312px] @min-[714px]:h-[364px] @min-[816px]:h-[416px] @min-[831px]:h-[159px] @min-[1108px]:h-[212px]",
   sheds:
-    "h-[129px] @min-[408px]:h-[172px] @min-[831px]:h-[159px] @min-[1108px]:h-[212px]",
+    "h-[129px] @min-[408px]:h-[172px] @min-[510px]:h-[215px] @min-[612px]:h-[258px] @min-[714px]:h-[301px] @min-[816px]:h-[344px] @min-[831px]:h-[159px] @min-[1108px]:h-[212px]",
 };
 
 /** How a container this wide is drawn: cell size, side by side, terraces of how many. */
 export function modeFor(container: number) {
   if (container >= STRIP_COLUMNS * 4) return { cell: 4, strip: true, row: 10 };
   if (container >= STRIP_COLUMNS * 3) return { cell: 3, strip: true, row: 10 };
-  const street = LEFT + WIDTHS.street + 2;
-  if (container >= street * 4) return { cell: 4, strip: false, row: 10 };
-  if (container >= street * 3) return { cell: 3, strip: false, row: 10 };
+  // Stacked, the cells grow with the container (up to 8px, just short of
+  // side by side), so the drawings fill most of its width, not half of it.
+  if (container >= STACKED * 3)
+    return {
+      cell: Math.min(8, Math.floor(container / STACKED)),
+      strip: false,
+      row: 10,
+    };
   return { cell: 3, strip: false, row: 5 };
 }
 
 /** The width each vignette's canvas gets in a container this wide. */
 export function columnWidth(vignette: Vignette, container: number) {
-  return modeFor(container).strip
-    ? (container * STRIP_SHARE[vignette]) / STRIP_COLUMNS
-    : container;
+  const { strip, row, cell } = modeFor(container);
+  if (strip) return (container * STRIP_SHARE[vignette]) / STRIP_COLUMNS;
+  return row === 10 ? STACKED * cell : container;
 }
 
 // Building heights and colours, in an order that does not look like a pattern.
@@ -220,7 +231,8 @@ export function layoutVignette(
   width = columnWidth(vignette, container),
 ): Scene {
   const { cell, strip, row } = modeFor(container);
-  const columns = Math.max(1, Math.ceil(width / cell));
+  const columns =
+    !strip && row === 10 ? STACKED : Math.max(1, Math.ceil(width / cell));
   const terraces = 20 / row;
   // Stacked, each is as tall as it needs: the yard to the top of the office's
   // aerial, the street to its top terrace, the sheds to the docs sign.
@@ -273,7 +285,10 @@ export function layoutVignette(
       return building;
     });
   } else {
-    const docs = { x: LEFT + 5 * SHED_PITCH - 1 + SHED_PATH, upperDoor: ground - TERRACE };
+    const docs = {
+      x: LEFT + 5 * SHED_PITCH - 1 + SHED_PATH,
+      upperDoor: ground - TERRACE,
+    };
     scene.docs = docs;
     scene.ledges.push([LEFT - 2, docs.upperDoor, docs.x - LEFT + 2]);
     scene.sheds = SHED_SIZES.map(([width, height], index) => {
@@ -297,7 +312,12 @@ export function footprints(scene: Scene) {
   const { office, stacks, crew, buildings, sheds, docs, ground } = scene;
   return {
     office: office
-      ? ([office.x - 1, ground - OFFICE_HEIGHT, OFFICE + 1, OFFICE_HEIGHT] as Box)
+      ? ([
+          office.x - 1,
+          ground - OFFICE_HEIGHT,
+          OFFICE + 1,
+          OFFICE_HEIGHT,
+        ] as Box)
       : null,
     stacks: stacks ? ([stacks.x, ground - 12, STACKS, 12] as Box) : null,
     // A carried block sits on his hat's outline.
@@ -339,9 +359,42 @@ const GLYPHS: Record<string, string[]> = {
 // face, the vest with its reflective band, legs and boots. Then: an arm up,
 // and both arms up holding a block.
 const FIGURE = {
-  rest: [".HHH.", "HHHHH", ".FFF.", ".FFF.", "VVVVV", "PPPPP", "VVVVV", ".LLL.", ".L.L.", "BB.BB"],
-  wave: [".HHH.", "HHHHH", ".FFFV", ".FFFV", "VVVV.", "PPPP.", "VVVV.", ".LLL.", ".L.L.", "BB.BB"],
-  carry: ["VHHHV", "HHHHH", ".FFF.", ".FFF.", ".VVV.", ".PPP.", ".VVV.", ".LLL.", ".L.L.", "BB.BB"],
+  rest: [
+    ".HHH.",
+    "HHHHH",
+    ".FFF.",
+    ".FFF.",
+    "VVVVV",
+    "PPPPP",
+    "VVVVV",
+    ".LLL.",
+    ".L.L.",
+    "BB.BB",
+  ],
+  wave: [
+    ".HHH.",
+    "HHHHH",
+    ".FFFV",
+    ".FFFV",
+    "VVVV.",
+    "PPPP.",
+    "VVVV.",
+    ".LLL.",
+    ".L.L.",
+    "BB.BB",
+  ],
+  carry: [
+    "VHHHV",
+    "HHHHH",
+    ".FFF.",
+    ".FFF.",
+    ".VVV.",
+    ".PPP.",
+    ".VVV.",
+    ".LLL.",
+    ".L.L.",
+    "BB.BB",
+  ],
 };
 const FIGURE_COLOURS: Record<string, string> = {
   H: AMBER_LAMP,
@@ -527,7 +580,8 @@ export function drawVignette(
     // terrace to its upper door, the lower ones along the pavement to the door.
     const march = still ? 0 : Math.floor(at / MARCH) % 3;
     for (const row of [docs.upperDoor + 1, ground + 1])
-      for (let x = LEFT + 1 + march; x < docs.x; x += 3) fill(x, row, 1, 1, INK);
+      for (let x = LEFT + 1 + march; x < docs.x; x += 3)
+        fill(x, row, 1, 1, INK);
 
     // The docs building: tidy, one colour, windows in rows, two doors, a sign.
     const { x } = docs;

@@ -21,10 +21,11 @@ export const SECTION = "scroll-mt-6 pt-24";
 
 /**
  * The room a raised card needs: its drawn border is three pixels outside its
- * box and its drop six more to the right and below, so with this the whole of
- * it, drop and all, stays inside the page's column.
+ * box, so with this its border sits on the page's column, both sides. The
+ * drop, six more to the right and below, is a shadow and hangs past the
+ * column's edge as a shadow does; the margin below keeps it off what follows.
  */
-export const LIFTED = "mt-[3px] mr-[9px] mb-[9px] ml-[3px]";
+export const LIFTED = "mt-[3px] mr-[3px] mb-[9px] ml-[3px]";
 
 /**
  * A small label or a date: read as data, so in the code face. The pixel face
@@ -34,9 +35,15 @@ export const LABEL =
   "font-code text-xs font-medium tracking-[0.06em] uppercase";
 
 export const ROW = "border-ink flex flex-wrap gap-x-8 gap-y-1 border-t-3 py-5";
+/**
+ * The label's column. Its text starts where the second of Day job's three
+ * columns does: a third of the way across and 8px, after a 24px gap, while
+ * they are equal (from 640px), and 92/277 of the way, the yard's proportions,
+ * from 879px. The 32px taken off each is the row's gap.
+ */
 export const ROW_LABEL = cn(
   LABEL,
-  "basis-full pt-1.5 leading-[1.6] sm:basis-[210px]",
+  "basis-full pt-1.5 leading-[1.6] min-[640px]:basis-[calc(33.333%-24px)] min-[879px]:basis-[calc(33.213%-32px)]",
 );
 export const ROW_TITLE =
   "font-display text-2xl/tight font-bold tracking-[-0.01em]";

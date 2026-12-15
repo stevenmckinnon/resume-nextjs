@@ -40,10 +40,15 @@ export const DayJob = () => {
             side by side (879px: its container at 831px, and the page's
             margins) the three take its columns, so each sits under a figure.
             Both breakpoints in pixels: Tailwind cannot put a rem one and a
-            pixel one in order, and the later must win. */}
+            pixel one in order, and the later must win. Side by side each
+            rule stops 8px short of the next column, as the shelves over them
+            do, and the text 40px short. */}
         <div className="mt-14 grid gap-y-9 min-[640px]:grid-cols-3 min-[640px]:gap-x-6 min-[879px]:grid-cols-[92fr_104fr_81fr] min-[879px]:gap-x-0">
           {[...DATA.pillars].reverse().map((pillar) => (
-            <div key={pillar.id} className="min-[879px]:not-last:pr-10">
+            <div
+              key={pillar.id}
+              className="min-[879px]:not-last:pr-2 min-[879px]:not-last:[&>p]:pr-8"
+            >
               <h3
                 className={cn(
                   LABEL,
@@ -57,7 +62,7 @@ export const DayJob = () => {
           ))}
         </div>
         {/* The role he is in now, in full. The earlier ones are further down. */}
-        <div className="border-ink mt-14 border-b-3">
+        <div className="border-ink mt-14 border-b-3 pb-9">
           <Role role={current} open as="div" />
         </div>
       </Wrap>

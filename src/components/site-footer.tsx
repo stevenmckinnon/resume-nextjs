@@ -44,7 +44,9 @@ export const SiteFooter = () => {
               {email}
             </a>
           </div>
-          <Actor who="crab" mood="waving" className="w-45" />
+          {/* His canvas keeps three cells either side of him for his outline and
+              his claws; the negative margin puts his claw on the column's edge. */}
+          <Actor who="crab" mood="waving" className="-mr-2 w-45" />
         </div>
 
         <div className="mt-9 flex flex-wrap gap-4">

@@ -71,11 +71,13 @@ export const Hero = () => {
           libraries, developer tooling and AI tools. The snail and the crab are
           mine too.
         </p>
-        <div className="mt-5.5 flex flex-wrap gap-3.5">
-          <a href="#hello" className={pixelButton("hi")}>
+        {/* The two grow to fill their row, so stacked, where the column is
+            too narrow for both, they are the same width. */}
+        <div className="mt-5.5 flex max-w-[440px] flex-wrap gap-3.5">
+          <a href="#hello" className={pixelButton("hi", "flex-auto")}>
             Say hello
           </a>
-          <a href="#things" className={pixelButton()}>
+          <a href="#things" className={pixelButton("plain", "flex-auto")}>
             See what I made
           </a>
         </div>

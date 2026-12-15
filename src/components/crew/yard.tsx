@@ -107,9 +107,9 @@ export function Yard({ figures }: { figures: Record<Vignette, Figure> }) {
             // grid puts them back in the order they are seen.
             <div
               key={vignette}
-              className="col-span-full grid grid-cols-subgrid content-start items-baseline @min-[831px]:col-span-1 @min-[831px]:grid-cols-1"
+              className="col-span-full grid grid-cols-subgrid content-start items-center @min-[831px]:col-span-1 @min-[831px]:grid-cols-1"
             >
-              <dt className="col-start-2 row-start-2 font-semibold @min-[831px]:col-start-1 @min-[831px]:row-start-3 @min-[831px]:mt-2 @min-[831px]:pr-6">
+              <dt className="col-start-2 row-start-2 mt-4 font-semibold @min-[831px]:col-start-1 @min-[831px]:row-start-3 @min-[831px]:mt-2 @min-[831px]:pr-6">
                 {label}
               </dt>
               <dd className="font-display col-start-1 row-start-2 mt-4 min-w-[2.2ch] text-[clamp(48px,6vw,80px)]/[0.9] font-extrabold tracking-[-0.04em]">

@@ -58,7 +58,7 @@ export const Before = () => {
                 </p>
                 <div className="min-w-0 flex-[1_1_320px]">
                   <h3 className={ROW_TITLE}>{education.degree}</h3>
-                  <p className="text-ink-2">{education.school}.</p>
+                  <p className="text-ink-2 mt-3">{education.school}.</p>
                 </div>
               </li>
             ))}
@@ -67,7 +67,7 @@ export const Before = () => {
               <p className={ROW_LABEL}>Throughout</p>
               <div className="min-w-0 flex-[1_1_320px]">
                 <h3 className={ROW_TITLE}>What I work in</h3>
-                <dl className="text-ink-2 mt-1 space-y-1">
+                <dl className="text-ink-2 mt-3 space-y-1">
                   {skillGroups.map(([group, names]) => (
                     <div key={group}>
                       <dt className="text-ink inline font-semibold">

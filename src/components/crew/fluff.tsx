@@ -571,7 +571,12 @@ export function Fluff({
         ref={sheet}
         data-hero-sheet
         data-live={live || undefined}
-        className="relative col-start-2 row-start-1 grid"
+        // While the draft plays it sits over the street, whose headroom
+        // its tail runs into on a phone; after, a tall bubble may rise over it.
+        className={cn(
+          "relative col-start-2 row-start-1 grid",
+          editing && "z-10",
+        )}
       >
         {/* On a phone the draft's last lines may run into the street's
             headroom, which is empty while it plays (see globals.css), so the

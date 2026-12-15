@@ -56,7 +56,10 @@ describe("layoutVignette", () => {
     ]);
     expect(all(900).every((s) => s.cell === 3 && s.ground === 50)).toBe(true);
     const phone = all(342);
-    expect(phone.every((s) => s.columns === Math.ceil(342 / 3))).toBe(true);
+    // Stacked, all three are the street's width, so their ground lines end together.
+    expect(phone.every((s) => s.columns === 102 && s.cell === 3)).toBe(true);
+    expect(all(756).every((s) => s.columns === 102 && s.cell === 7)).toBe(true);
+    expect(all(290).every((s) => s.columns === Math.ceil(290 / 3))).toBe(true);
     expect(new Set(phone.map((s) => s.rows)).size).toBeGreaterThan(1);
   });
 
@@ -92,13 +95,14 @@ describe("layoutVignette", () => {
     }
   });
 
-  it("gives each vignette its share of a wide container, and the whole of a narrow one", () => {
+  it("gives each vignette its share of a wide container, and the street's width in a narrow one", () => {
     const total = VIGNETTES.reduce(
       (sum, vignette) => sum + columnWidth(vignette, 1000),
       0,
     );
     expect(total).toBeCloseTo(1000);
-    expect(columnWidth("street", 500)).toBe(500);
+    expect(columnWidth("street", 500)).toBe(408);
+    expect(columnWidth("sheds", 290)).toBe(290);
     expect(STRIP_COLUMNS * 4).toBeLessThanOrEqual(1112);
   });
 });
@@ -112,13 +116,9 @@ describe("the yard at every width", () => {
           footprints(scene);
         // The crew stand in front of the office, as Steve does on the street,
         // but clear of the stacks and of each other.
-        const things = [
-          stacks,
-          ...crew,
-          ...buildings,
-          ...sheds,
-          docs,
-        ].filter((box): box is Box => box !== null);
+        const things = [stacks, ...crew, ...buildings, ...sheds, docs].filter(
+          (box): box is Box => box !== null,
+        );
         const pavements = [
           [0, scene.ground, scene.columns, 3] as Box,
           ...scene.ledges.map(([x, y, w]) => [x, y, w, 3] as Box),
@@ -137,10 +137,11 @@ describe("the yard at every width", () => {
           for (const pavement of pavements)
             expect(overlaps(things[a], pavement), `${at}: ${a}`).toBe(false);
         }
-        // The canvas covers its column, and not a cell more.
+        // The canvas covers its column, and not a cell more, and fits the container.
         const column = columnWidth(scene.vignette, width);
         expect(scene.columns * scene.cell).toBeGreaterThanOrEqual(column);
         expect((scene.columns - 1) * scene.cell).toBeLessThan(column);
+        expect(column).toBeLessThanOrEqual(width);
       }
     }
   });

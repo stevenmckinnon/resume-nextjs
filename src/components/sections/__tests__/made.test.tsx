@@ -19,7 +19,12 @@ describe("How this page is made", () => {
   it("gives the MCP address to copy and links the source", () => {
     render(<Made />);
     expect(MCP_ADDRESS).toBe("https://stevemckinnon.co.uk/mcp");
-    expect(screen.getByText(MCP_ADDRESS).tagName).toBe("CODE");
+    expect(
+      screen.getByText(
+        (_, element) =>
+          element?.tagName === "CODE" && element.textContent === MCP_ADDRESS,
+      ).tagName,
+    ).toBe("CODE");
     expect(
       screen.getByRole("button", { name: `Copy the command: ${MCP_ADDRESS}` }),
     ).toBeInTheDocument();

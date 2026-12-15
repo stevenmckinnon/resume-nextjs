@@ -53,7 +53,7 @@ export const Evenings = () => {
             <p className="font-display evening:max-w-[15ch] evening:text-[clamp(44px,7.4vw,104px)]/[0.94] evening:text-balance text-[clamp(34px,4.4vw,60px)]/[0.98] font-extrabold tracking-[-0.03em]">
               {live ?? "Live, no second take."}
             </p>
-            <div className="evening:max-w-[640px] flex items-end justify-between gap-5">
+            <div className="evening:max-w-[640px] evening:justify-start evening:gap-10 flex items-end justify-between gap-5">
               <p className="evening:text-xl/[1.45] max-w-[26ch]">
                 I&apos;m a broadcast camera operator for{" "}
                 {camera

@@ -40,7 +40,7 @@ export const Made = () => {
       <>
         The site is also an MCP server, with five tools that read the same data
         as this page.
-        <span className="mt-2.5 block max-w-[420px]">
+        <span className="mt-2.5 mb-4 block">
           <CopyCommand command={MCP_ADDRESS} />
         </span>
       </>,

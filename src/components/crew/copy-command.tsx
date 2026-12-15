@@ -1,6 +1,23 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
+
+/**
+ * The command as pieces that do not break: a line may end at a space or after
+ * a slash, never inside a word or at a hyphen ("bin-man" stays whole).
+ */
+const pieces = (command: string) =>
+  command.split(" ").map((word, w) => (
+    <Fragment key={w}>
+      {w > 0 && " "}
+      {word.split(/(?<=\/)/).map((part, p) => (
+        <Fragment key={p}>
+          {p > 0 && <wbr />}
+          <span className="whitespace-nowrap">{part}</span>
+        </Fragment>
+      ))}
+    </Fragment>
+  ));
 
 /**
  * An install command and the button that copies it. If the clipboard says no,
@@ -35,7 +52,7 @@ export function CopyCommand({ command }: { command: string }) {
         ref={code}
         className="font-code text-on-well min-w-0 flex-1 p-3 text-[11.5px]/[1.6] wrap-anywhere"
       >
-        {command}
+        {pieces(command)}
       </code>
       <button
         type="button"

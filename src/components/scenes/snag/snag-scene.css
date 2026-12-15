@@ -44,7 +44,7 @@
 .sg-walker { position: absolute; left: 36px; bottom: calc(100% - 96px); display: flex; align-items: flex-end; gap: 12px; }
 .sg-snail { display: block; width: 88px; height: 56px; flex: none; }
 .sg-bubble {
-  position: relative; margin-bottom: 14px; padding: 6px 10px; max-width: 116px;
+  position: relative; margin-bottom: 14px; padding: 6px 10px; max-width: 108px;
   background: var(--paper); color: var(--ink); border-radius: 9px; font-size: 11px; line-height: 1.35; font-weight: 500;
   box-shadow: 0 4px 12px rgb(0 0 0 / 0.28);
 }

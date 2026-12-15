@@ -20,7 +20,12 @@ describe("the Log Dumper page", () => {
     render(<Page />);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(
-      screen.getByText("pnpm add @stevenmckinnon/log-dumper"),
+      screen.getByText(
+        // The command is in pieces that do not break, so match the whole code.
+        (_, element) =>
+          element?.tagName === "CODE" &&
+          element.textContent === "pnpm add @stevenmckinnon/log-dumper",
+      ),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Back to Things I made" }),

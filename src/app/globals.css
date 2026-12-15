@@ -1,12 +1,19 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "shadcn/tailwind.css";
 
 /* Nothing ever sets `.dark`. The variant is pinned to the class so the kit
    components' `dark:` styles stay off, instead of following the system
    setting. The page's night is not `dark:`: it is the same tokens with other
    values, under `data-scene="evenings"` on <html> (see the Scenes block). */
 @custom-variant dark (&:is(.dark *));
+
+/* The two variants the kit's Separator uses. They came from the `shadcn`
+   package's stylesheet, which was the only thing the site took from that
+   package; the package is its command line tool, and brought two dozen
+   advisories in with it. Run it with `pnpm dlx shadcn` when a component is
+   wanted. */
+@custom-variant data-horizontal (&:where([data-orientation="horizontal"]));
+@custom-variant data-vertical (&:where([data-orientation="vertical"]));
 
 /* For the few things that are laid out differently at night, not just
    coloured differently: the Evenings section, mostly. */

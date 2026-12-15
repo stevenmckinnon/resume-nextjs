@@ -48,14 +48,36 @@ export type StreetCast = {
     until: number;
     began: number;
   };
-  crab: { x: number; mood: CrabMood; walking: boolean; waveUntil: number };
+  crab: {
+    x: number;
+    mood: CrabMood;
+    walking: boolean;
+    waveUntil: number;
+    /** Set while the hero's edit has him binning: he stands by the bins and does this. */
+    cue: CrabMood | null;
+    /** Walking home after a cue, before his round picks up again. */
+    homing: boolean;
+    /** The tick his round counts from. */
+    since: number;
+  };
   steve: { waveUntil: number };
+  /** The lid of the bin the edit fills is up. */
+  lid: boolean;
 };
 
 export const newCast = (): StreetCast => ({
   snail: { x: 6, direction: 1, mood: "walking", until: 0, began: 0 },
-  crab: { x: 0, mood: "idle", walking: false, waveUntil: 0 },
+  crab: {
+    x: 0,
+    mood: "idle",
+    walking: false,
+    waveUntil: 0,
+    cue: null,
+    homing: false,
+    since: 0,
+  },
   steve: { waveUntil: 22 },
+  lid: false,
 });
 
 // Widths, in cells, of the things that stand on the pavement.
@@ -74,7 +96,7 @@ const WIDE = 204;
  * nobody ever stands in front of anybody else.
  */
 export function layoutStreet(width: number, cast: StreetCast): StreetLayout {
-  const cell = width >= 1100 ? 5 : width >= 700 ? 4 : 3;
+  const cell = width >= 1300 ? 6 : width >= 1100 ? 5 : width >= 700 ? 4 : 3;
   const columns = Math.max(1, Math.ceil(width / cell));
   const wide = columns >= WIDE;
   let layout: StreetLayout;
@@ -171,7 +193,18 @@ export function stepSnail(
   }
 }
 
-/** The crab's round: stand, scuttle to the bins, check the clipboard, scuttle back, whistle. */
+/** Cells the crab covers in a tick when he has somewhere to be. */
+const STRIDE = 2;
+
+/** One stride from `x` towards `to`. */
+const toward = (x: number, to: number) =>
+  x + Math.max(-STRIDE, Math.min(STRIDE, to - x));
+
+/**
+ * The crab's round: stand, scuttle to the bins, check the clipboard, scuttle
+ * back, whistle. With a cue he drops it, goes to stand by the bins and does
+ * what he is told, then walks home and starts the round again from the top.
+ */
 export function stepCrab(
   { crab }: StreetCast,
   layout: StreetLayout,
@@ -182,12 +215,34 @@ export function stepCrab(
     crab.mood = "waving";
     return;
   }
+  const station = layout.crabHome - layout.crabReach;
+  if (crab.cue) {
+    crab.homing = true;
+    if (crab.x === station) {
+      crab.mood = crab.cue;
+      return;
+    }
+    crab.x = toward(crab.x, station);
+    crab.mood = "scanning";
+    crab.walking = true;
+    return;
+  }
+  if (crab.homing) {
+    if (crab.x !== layout.crabHome) {
+      crab.x = toward(crab.x, layout.crabHome);
+      crab.mood = "scanning";
+      crab.walking = true;
+      return;
+    }
+    crab.homing = false;
+    crab.since = tick;
+  }
   if (!layout.wide) {
     crab.x = layout.crabHome;
     crab.mood = tick % 96 < 64 ? "idle" : "whistling";
     return;
   }
-  const beat = tick % 112;
+  const beat = (tick - crab.since) % 112;
   const reach = layout.crabReach;
   if (beat < 44) {
     crab.x = layout.crabHome;
@@ -207,6 +262,15 @@ export function stepCrab(
     crab.x = layout.crabHome;
     crab.mood = "whistling";
   }
+}
+
+/**
+ * The mouth of the bin the hero's edit throws into, in cells: the last bin,
+ * the one nearest where the crab stands. Null on a street too narrow for one.
+ */
+export function binMouth(layout: StreetLayout): Box | null {
+  if (layout.bins <= 0) return null;
+  return [layout.bins + (layout.binCount - 1) * BIN_PITCH, GROUND - 13, 9, 3];
 }
 
 // The office sign's lettering: three cells wide, five tall.
@@ -395,9 +459,15 @@ export function drawStreet(
       ["#b4432a", "#8f3320", "#d2684f"],
     ];
     for (let index = 0; index < layout.binCount; index++) {
-      const x = layout.bins + index * 14;
+      const x = layout.bins + index * BIN_PITCH;
       const [body, dark, light] = tones[index % 3];
-      fill(x - 1, GROUND - 13, 11, 2, dark);
+      if (cast.lid && index === layout.binCount - 1) {
+        // Lid up on its hinge at the back, and the dark inside showing.
+        fill(x + 8, GROUND - 22, 2, 10, dark);
+        fill(x, GROUND - 12, 9, 1, INK);
+      } else {
+        fill(x - 1, GROUND - 13, 11, 2, dark);
+      }
       fill(x, GROUND - 11, 9, 10, body);
       fill(x + 1, GROUND - 10, 1, 8, light);
       fill(x + 3, GROUND - 8, 3, 3, "#fff8e7");

@@ -2,7 +2,21 @@ import { Actor } from "@/components/crew/actor";
 import { pixelButton } from "@/components/crew/pixel-button";
 import { DATA } from "@/data/resume";
 
-const SOURCE = "https://github.com/stevenmckinnon/resume-nextjs";
+// Read once, when the module loads at build time, as YEARS is in the fluff
+// section: a date read during render would make the page impossible to
+// prerender. The footer is a server component, so the browser only ever sees
+// the date in the HTML and there is nothing to mismatch.
+const BUILT = new Date();
+const BUILT_ON = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "Europe/London",
+}).format(BUILT);
+// The same day as a machine reads it: en-CA writes dates as 2026-12-15.
+const BUILT_ISO = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Europe/London",
+}).format(BUILT);
 
 /**
  * Where to find him, on every page. The email address is written out as well
@@ -11,12 +25,11 @@ const SOURCE = "https://github.com/stevenmckinnon/resume-nextjs";
  */
 export const SiteFooter = () => {
   const { email, social } = DATA.contact;
-  const endpoint = `${DATA.url.replace("https://", "")}/mcp`;
 
   return (
     <footer
       id="hello"
-      className="bg-ink text-paper **:focus-visible:outline-hivis mt-[110px] scroll-mt-0 pt-18 pb-11"
+      className="bg-well text-on-well **:focus-visible:outline-hivis evening:shadow-[0_-3px_0_0_var(--rule)] mt-[110px] scroll-mt-0 pt-18 pb-11"
     >
       <div className="mx-auto w-full max-w-[1160px] px-6">
         <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-7">
@@ -39,7 +52,7 @@ export const SiteFooter = () => {
             href="/api/cv"
             className={pixelButton(
               "hi",
-              "shadow-[0_0_0_3px_var(--paper)] active:shadow-[0_0_0_3px_var(--paper)]",
+              "shadow-[0_0_0_3px_var(--on-well)] active:shadow-[0_0_0_3px_var(--on-well)]",
             )}
           >
             Download CV
@@ -52,7 +65,7 @@ export const SiteFooter = () => {
               rel="noopener noreferrer"
               className={pixelButton(
                 "plain",
-                "shadow-[0_0_0_3px_var(--paper)] active:shadow-[0_0_0_3px_var(--paper)]",
+                "shadow-[0_0_0_3px_var(--on-well)] active:shadow-[0_0_0_3px_var(--on-well)]",
               )}
             >
               {name}
@@ -60,22 +73,18 @@ export const SiteFooter = () => {
           ))}
         </div>
 
-        <p className="mt-13 border-t border-[#5d5f69] pt-4.5 text-[15px] text-[#c9cbd3]">
-          {DATA.location.split(",")[0]}. Drawn at eight frames a second. The
-          snail and the crab are the same sprites as in their apps. This site is
-          also an MCP server, at{" "}
-          <code className="font-code text-paper text-[13px]">{endpoint}</code>,
-          and{" "}
-          <a
-            href={SOURCE}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-paper underline underline-offset-[3px]"
-          >
-            its source is public
-          </a>
-          .
-        </p>
+        <div className="border-on-well/25 mt-13 flex flex-wrap items-end justify-between gap-x-8 gap-y-5 border-t pt-4.5">
+          <p className="text-on-well/75 text-[15px]">
+            {DATA.location.split(",")[0]}. Drawn at eight frames a second.
+          </p>
+          {/* The snail signs it off, dated the day the site was built. */}
+          <div className="flex items-end gap-3">
+            <Actor who="snail" mood="pleased" className="w-[88px]" />
+            <p className="border-stamp text-stamp bg-card font-code rotate-[-7deg] border-3 px-3 py-1.5 text-[15px]/tight font-semibold tracking-[0.08em] uppercase">
+              Signed off <time dateTime={BUILT_ISO}>{BUILT_ON}</time>
+            </p>
+          </div>
+        </div>
       </div>
     </footer>
   );

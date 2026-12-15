@@ -1,8 +1,10 @@
+import { SceneKeeper } from "@/components/crew/scene-keeper";
 import { PrintCv } from "@/components/print-cv";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { WebMCP } from "@/components/webmcp";
 import { DATA } from "@/data/resume";
+import { SCENE_PAPER, SCENE_SCRIPT } from "@/lib/scene-script";
 import { cn } from "@/lib/utils";
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
@@ -54,9 +56,10 @@ const fontCode = localFont({
   preload: false,
 });
 
-// The page is one colour of paper, whatever the system is set to.
+// The page's paper, whatever the system is set to: day paper as sent, and
+// SceneKeeper changes it to the night's when the page shows the evenings.
 export const viewport: Viewport = {
-  themeColor: "#fff8e7",
+  themeColor: SCENE_PAPER.day,
 };
 
 export const metadata: Metadata = {
@@ -138,9 +141,12 @@ export default function RootLayout({
 }>) {
   return (
     // The font variables live on <html> rather than <body> so the
-    // `html { @apply font-sans }` rule in globals.css can resolve them.
+    // `html { @apply font-sans }` rule in globals.css can resolve them. The
+    // script in <head> may set data-scene before React hydrates, which is
+    // what suppressHydrationWarning is for: that attribute only.
     <html
       lang="en-GB"
+      suppressHydrationWarning
       className={cn(
         fontBody.variable,
         fontDisplay.variable,
@@ -148,7 +154,12 @@ export default function RootLayout({
         fontCode.variable,
       )}
     >
-      <body className="bg-background text-foreground selection:bg-hivis selection:text-ink relative mx-auto min-h-dvh font-sans antialiased">
+      <head>
+        {/* A returning visitor who chose the evenings gets them on the first
+            paint, not after the page has loaded. */}
+        <script dangerouslySetInnerHTML={{ __html: SCENE_SCRIPT }} />
+      </head>
+      <body className="bg-background text-foreground selection:bg-hivis selection:text-on-hivis relative mx-auto min-h-dvh font-sans antialiased">
         {/* Controls that do nothing without a script should not be offered
             without one. The content they sit over is all there regardless. */}
         <noscript>
@@ -160,11 +171,12 @@ export default function RootLayout({
         />
         <a
           href="#content"
-          className="focus:bg-hivis focus:text-ink focus:shadow-px sr-only font-bold focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-100 focus:px-3 focus:py-2"
+          className="focus:bg-hivis focus:text-on-hivis focus:shadow-px sr-only font-bold focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-100 focus:px-3 focus:py-2"
         >
           Skip to content
         </a>
 
+        <SceneKeeper />
         <SiteHeader />
         <main id="content" className="relative flex h-full flex-col">
           {children}

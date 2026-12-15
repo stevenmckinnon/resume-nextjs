@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   STREET_ROWS,
+  binMouth,
   drawStreet,
   layoutStreet,
   newCast,
@@ -12,8 +13,8 @@ describe("layoutStreet", () => {
   it("gives a desktop the whole cast: three bins, a lamp and room for the snail to walk", () => {
     const layout = layoutStreet(1440, newCast());
     expect(layout).toMatchObject({
-      cell: 5,
-      columns: 288,
+      cell: 6,
+      columns: 240,
       wide: true,
       binCount: 3,
     });
@@ -70,6 +71,46 @@ describe("the cast", () => {
     cast.crab.waveUntil = 500;
     stepCrab(cast, layout, 300);
     expect(cast.crab.mood).toBe("waving");
+  });
+
+  it("walks the crab to the bins on a cue, and home again after it, without a jump", () => {
+    const cast = newCast();
+    const layout = layoutStreet(1440, cast);
+    const station = layout.crabHome - layout.crabReach;
+    let tick = 0;
+    let last = cast.crab.x;
+    const step = () => {
+      stepCrab(cast, layout, ++tick);
+      expect(Math.abs(cast.crab.x - last)).toBeLessThanOrEqual(2);
+      last = cast.crab.x;
+    };
+
+    cast.crab.cue = "scanning";
+    for (let count = 0; count < 20; count++) step();
+    expect(cast.crab.x).toBe(station);
+    cast.crab.cue = "happy";
+    step();
+    expect(cast.crab.mood).toBe("happy");
+
+    cast.crab.cue = null;
+    for (let count = 0; count < 20; count++) step();
+    expect(cast.crab.x).toBe(layout.crabHome);
+    // His round starts again from the top, standing at home.
+    for (let count = 0; count < 112; count++) step();
+  });
+});
+
+describe("binMouth", () => {
+  it("is the top of the last bin, the one nearest the crab", () => {
+    const layout = layoutStreet(1440, newCast());
+    const [x, y, width] = binMouth(layout)!;
+    expect(x).toBe(layout.bins + (layout.binCount - 1) * 14);
+    expect(width).toBe(9);
+    expect(y).toBeLessThan(STREET_ROWS);
+  });
+
+  it("is missing where the street has no room for a bin", () => {
+    expect(binMouth(layoutStreet(320, newCast()))).toBeNull();
   });
 });
 
@@ -138,6 +179,8 @@ describe("the street at every width", () => {
     for (const width of [320, 390, 820, 1150, 1440]) {
       const cast = newCast();
       const layout = layoutStreet(width, cast);
+      // The bin's lid up, as it is while the hero's edit throws into it.
+      cast.lid = width >= 1150;
       const marks: [number, number, number, number][] = [];
       const pen = {
         fillStyle: "",

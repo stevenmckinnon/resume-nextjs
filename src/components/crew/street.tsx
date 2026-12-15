@@ -2,27 +2,34 @@
 
 import {
   crabGreeting,
-  glasgowNow,
   greeting,
-  sceneFor,
-  type GlasgowNow,
   type Link,
-  type Scene,
 } from "@/lib/glasgow";
+import {
+  chooseScene,
+  streetScene,
+  useChoice,
+  useGlasgow,
+  useScene,
+} from "@/lib/scene";
 import { cn } from "@/lib/utils";
 import {
   useCallback,
   useEffect,
+  useImperativeHandle,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
   useId,
+  type ReactNode,
+  type Ref,
 } from "react";
 import { currentTick, isStill, onTick } from "./clock";
+import type { CrabMood } from "./paint";
 import {
   STREET_ROWS,
+  binMouth,
   drawStreet,
   layoutStreet,
   newCast,
@@ -35,18 +42,27 @@ import {
 
 type Line = { who: Who; text: string; link?: Link };
 
-const DAYTIME: Scene = { sky: "day", job: "desk", asleep: false };
-const EVENING: Scene = { sky: "night", job: "camera", asleep: false };
+/** A place on the page, in CSS pixels from the top left of the viewport. */
+export type Spot = { left: number; top: number; width: number; height: number };
+
+/**
+ * What the hero's edit can ask of the street: where to throw a lump, the
+ * crab's part in it, and a line for somebody to say afterwards.
+ */
+export type StreetHandle = {
+  /** The mouth of the bin a lump is thrown into, or the crab if there is no bin. */
+  binMouth(): Spot | null;
+  /** The crab stands by the bins doing this, or goes back to his round with `null`. */
+  cue(mood: CrabMood | null): void;
+  /** The lid of that bin, up or down. */
+  lid(open: boolean): void;
+  say(who: Who, text: string): void;
+};
+
+
 const HELLO: Line = { who: "steve", text: "Hello. Have a look round." };
 const DAY_JOB: Link = { label: "The day job", href: "#work" };
 
-// Read once per visit, after the page has loaded: the server rendered this page
-// at some other hour, so the first paint says a plain hello and the clock is
-// only consulted in the browser.
-let clock: GlasgowNow | null = null;
-const readClock = () => (clock ??= glasgowNow(new Date()));
-const noClock = () => null;
-const never = () => () => {};
 const CAST = ["steve", "snail", "crab"] as const;
 
 const STEVE_LINES = [
@@ -67,10 +83,18 @@ const STEVE_LINES = [
 export function Street({
   snag,
   binMan,
+  ref,
+  hush = false,
+  children,
 }: {
   /** Where the snail and the crab send you. */
   snag: Link;
   binMan: Link;
+  ref?: Ref<StreetHandle>;
+  /** Nobody says anything: the bubble is hidden, though still placed. */
+  hush?: boolean;
+  /** More controls for the caption under the street, after the switch. */
+  children?: ReactNode;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -84,19 +108,23 @@ export function Street({
   const boxes = useRef<Record<Who, Box> | null>(null);
   const steveLine = useRef(0);
 
-  const now = useSyncExternalStore(never, readClock, noClock);
-  // What the visitor chose, once they have chosen. Until then, the clock.
-  const [chosen, setChosen] = useState<Scene | null>(null);
+  // Glasgow's clock and the page's scene are read in the browser only, after
+  // the page has loaded: the server rendered this page at some other hour, so
+  // the first paint is the day and says a plain hello. The scene is the whole
+  // page's (src/lib/scene.ts), so the street, the switch and the colours agree.
+  const now = useGlasgow();
+  const page = useScene();
+  const choice = useChoice();
   const [said, setSaid] = useState<Line | null>(null);
-  const byTheClock = useMemo(
-    () => ({
-      scene: now ? sceneFor(now) : DAYTIME,
-      line: now ? { who: "steve" as const, text: greeting(now) } : HELLO,
-    }),
-    [now],
+  const scene = useMemo(
+    () => streetScene(page, choice, now),
+    [page, choice, now],
   );
-  const scene = chosen ?? byTheClock.scene;
-  const line = said ?? byTheClock.line;
+  const line = useMemo(
+    () =>
+      said ?? (now ? { who: "steve" as const, text: greeting(now) } : HELLO),
+    [said, now],
+  );
 
   // What the drawing reads, since it runs on the clock and not on a render.
   const sceneNow = useRef(scene);
@@ -221,6 +249,39 @@ export function Street({
     placeBubble();
   }, [scene, line, draw, placeBubble]);
 
+  useImperativeHandle(
+    ref,
+    () => ({
+      binMouth() {
+        const sheet = canvas.current;
+        const placed = layout.current;
+        if (!sheet || !placed) return null;
+        const box = binMouth(placed) ?? boxes.current?.crab;
+        if (!box) return null;
+        const { left, top } = sheet.getBoundingClientRect();
+        const { cell } = placed;
+        return {
+          left: left + box[0] * cell,
+          top: top + box[1] * cell,
+          width: box[2] * cell,
+          height: box[3] * cell,
+        };
+      },
+      cue(mood) {
+        cast.current.crab.cue = mood;
+      },
+      lid(open) {
+        cast.current.lid = open;
+        draw(currentTick());
+      },
+      say(who, text) {
+        const link = who === "crab" ? binMan : who === "snail" ? snag : DAY_JOB;
+        setSaid({ who, text, link });
+      },
+    }),
+    [binMan, snag, draw],
+  );
+
   const askSteve = () => {
     cast.current.steve.waveUntil = currentTick() + 16;
     const lines = [now ? greeting(now) : HELLO.text, ...STEVE_LINES];
@@ -251,7 +312,7 @@ export function Street({
     });
   };
   const showDay = () => {
-    setChosen(DAYTIME);
+    chooseScene("day");
     setSaid({
       who: "steve",
       text: "Weekdays I'm at JPMorgan Chase: component libraries, developer tooling and AI tools.",
@@ -259,7 +320,7 @@ export function Street({
     });
   };
   const showEvening = () => {
-    setChosen(EVENING);
+    chooseScene("evenings");
     setSaid({
       who: "steve",
       text: "Evenings and weekends I'm on a broadcast camera for WWE and ICW. Live, no second take.",
@@ -272,7 +333,7 @@ export function Street({
     "absolute cursor-pointer bg-transparent hover:outline-3 hover:outline-offset-2 hover:outline-dashed",
     // The page's blue focus ring is lost against the night sky.
     night
-      ? "hover:outline-paper focus-visible:outline-hivis"
+      ? "hover:outline-on-well focus-visible:outline-hivis"
       : "hover:outline-ink",
   );
   const picture = `A pixel street ${night ? "at night" : "in the daytime"}: a green site office, ${
@@ -287,16 +348,16 @@ export function Street({
     "font-pixel min-h-11 cursor-pointer px-3 py-2.5 text-[13px]/none aria-pressed:bg-ink aria-pressed:text-paper";
 
   return (
-    <div className="mt-3">
+    // The headroom over the canvas, where a bubble can go, is set in
+    // globals.css with the cell sizes, since it depends on them.
+    <div data-street-frame className="mt-3">
       <div
         ref={root}
+        data-street-root
         data-night={night || undefined}
-        className={cn(
-          "@container relative overflow-hidden pt-[134px] sm:pt-[118px]",
-          // The sky starts under the bubble's headroom, so the bubble is always on paper.
-          night &&
-            "bg-linear-[var(--paper)_0,var(--paper)_134px,var(--night)_134px] sm:bg-linear-[var(--paper)_0,var(--paper)_118px,var(--night)_118px]",
-        )}
+        // Clipped across, for the canvas is wider than the street, but not
+        // up: a tall bubble may rise above the headroom into the paper.
+        className="@container relative overflow-x-clip"
       >
         <canvas
           ref={canvas}
@@ -339,7 +400,10 @@ export function Street({
         <p
           ref={bubble}
           role="status"
-          className="bg-card shadow-lift after:bg-card invisible absolute z-3 max-w-[min(340px,calc(100%-24px))] px-3.5 py-3 text-[17px]/[1.35] font-semibold after:absolute after:-bottom-3 after:left-(--tail,40px) after:size-3 after:shadow-[3px_3px_0_0_var(--ink),-3px_0_0_0_var(--ink)] data-placed:visible"
+          className={cn(
+            hush && "invisible!",
+            "bg-card shadow-lift after:bg-card invisible absolute z-3 max-w-[min(340px,calc(100%-24px))] px-3.5 py-3 text-[17px]/[1.35] font-semibold after:absolute after:-bottom-3 after:left-(--tail,40px) after:size-3 after:shadow-[3px_3px_0_0_var(--edge),-3px_0_0_0_var(--edge)] data-placed:visible",
+          )}
         >
           {line.text}
           {line.link && (
@@ -347,7 +411,7 @@ export function Street({
               <br />
               <a
                 href={line.link.href}
-                className="bg-hivis font-pixel shadow-px-2 mt-1.5 inline-block px-2 py-1 text-sm/tight no-underline"
+                className="bg-hivis text-on-hivis font-pixel shadow-px-2 mt-1.5 inline-block px-2 py-1 text-sm/tight no-underline"
               >
                 {line.link.label}
               </a>
@@ -360,7 +424,7 @@ export function Street({
           which is the order it is met in. */}
       <div
         data-needs-js
-        className="mx-auto flex w-full max-w-[1160px] items-center gap-3.5 px-6 pt-4"
+        className="mx-auto flex w-full max-w-[1160px] flex-wrap items-center gap-3.5 px-6 pt-4"
       >
         <span id={label} className="font-pixel text-[13px]/none">
           Show me
@@ -382,11 +446,12 @@ export function Street({
             type="button"
             aria-pressed={scene.job === "camera"}
             onClick={showEvening}
-            className={cn(mode, "shadow-[-3px_0_0_0_var(--ink)]")}
+            className={cn(mode, "shadow-[-3px_0_0_0_var(--edge)]")}
           >
             Evenings
           </button>
         </div>
+        {children}
       </div>
     </div>
   );

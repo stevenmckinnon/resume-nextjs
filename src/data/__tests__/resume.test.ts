@@ -39,4 +39,22 @@ describe("the claims in the data", () => {
       expect(project.imageAlt, project.name).toBeTruthy();
     }
   });
+
+  it("gives every featured project a standfirst that fits a card", () => {
+    for (const project of DATA.projects.filter((each) => each.featured)) {
+      expect(project.standfirst, project.name).toBeTruthy();
+      expect(project.standfirst!.length, project.name).toBeLessThanOrEqual(160);
+    }
+  });
+
+  it("lists at most four others under Also shipped, each in a line", () => {
+    const listed = DATA.projects.filter(
+      (each) => !each.featured && each.listed !== false,
+    );
+    expect(listed.length).toBeLessThanOrEqual(4);
+    for (const project of listed) {
+      const line = project.standfirst ?? project.description;
+      expect(line.length, project.name).toBeLessThanOrEqual(120);
+    }
+  });
 });

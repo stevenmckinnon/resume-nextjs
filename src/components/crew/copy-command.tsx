@@ -29,10 +29,10 @@ export function CopyCommand({ command }: { command: string }) {
   };
 
   return (
-    <div className="bg-ink shadow-px-2 flex items-stretch">
+    <div className="bg-well shadow-px-2 flex items-stretch">
       <code
         ref={code}
-        className="font-code text-paper min-w-0 flex-1 p-3 text-[11.5px]/[1.6] wrap-anywhere"
+        className="font-code text-on-well min-w-0 flex-1 p-3 text-[11.5px]/[1.6] wrap-anywhere"
       >
         {command}
       </code>
@@ -41,7 +41,7 @@ export function CopyCommand({ command }: { command: string }) {
         data-needs-js
         onClick={copy}
         aria-label={label === "Copy" ? `Copy the command: ${command}` : label}
-        className="bg-hivis font-pixel text-ink hover:bg-hivis-dim min-w-16 flex-none cursor-pointer px-3 text-[13px]/none"
+        className="bg-hivis font-pixel text-on-hivis hover:bg-hivis-dim min-w-16 flex-none cursor-pointer px-3 text-[13px]/none"
       >
         {label}
       </button>

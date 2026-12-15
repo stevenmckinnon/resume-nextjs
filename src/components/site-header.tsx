@@ -8,28 +8,43 @@ const SECTIONS = [
   { href: "/#before", label: "Before this" },
 ];
 
-/** The name, the three places worth jumping to, and the CV. On every page. */
+/**
+ * The name, the three places worth jumping to, and the CV. On every page.
+ * On a phone it is one row, the name and the CV: the section links wait for
+ * room, from `sm` up. Sized so the row fits at 390px.
+ */
 export const SiteHeader = () => (
-  <header className="mx-auto flex w-full max-w-[1160px] flex-wrap items-center justify-between gap-x-6 gap-y-2.5 px-6 py-4.5">
-    <Link href="/" className="font-pixel text-[22px]/none no-underline">
+  <header className="mx-auto flex w-full max-w-[1160px] flex-wrap items-center justify-between gap-x-4 gap-y-2.5 px-6 py-4.5 sm:gap-x-6">
+    <Link
+      href="/"
+      className="font-pixel text-base/none whitespace-nowrap no-underline sm:text-[22px]/none"
+    >
       {DATA.name}
     </Link>
-    <nav
-      aria-label="Sections"
-      className="flex flex-wrap items-center gap-x-5.5 gap-y-1.5 font-semibold"
-    >
-      {SECTIONS.map(({ href, label }) => (
-        <Link
-          key={href}
-          href={href}
-          className="py-1.5 no-underline hover:underline"
-        >
-          {label}
-        </Link>
-      ))}
-      <a href="/api/cv" className={pixelButton("hi")}>
+    <div className="flex items-center gap-x-5.5">
+      <nav
+        aria-label="Sections"
+        className="hidden flex-wrap items-center gap-x-5.5 gap-y-1.5 font-semibold sm:flex"
+      >
+        {SECTIONS.map(({ href, label }) => (
+          <Link
+            key={href}
+            href={href}
+            className="py-1.5 no-underline hover:underline"
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
+      <a
+        href="/api/cv"
+        className={pixelButton(
+          "hi",
+          "px-3.5 text-sm/[1.1] whitespace-nowrap sm:px-5 sm:text-base/[1.1]",
+        )}
+      >
         Download CV
       </a>
-    </nav>
+    </div>
   </header>
 );

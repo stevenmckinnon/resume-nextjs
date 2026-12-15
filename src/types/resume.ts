@@ -48,8 +48,7 @@ export type PillarId = "ai" | "developer-tooling" | "component-libraries";
 
 /**
  * One of the three things the day job is made of. `atWork` is the day job's
- * side of it, which cannot be shown; the projects carrying this pillar's id
- * are the side that can.
+ * side of it, which cannot be shown.
  */
 export type Pillar = {
   id: PillarId;
@@ -61,8 +60,9 @@ export type Project = {
   name: string;
   description: string;
   /**
-   * The card's text on the home page, where the description is written for
-   * somewhere else (the print CV, the markdown, the MCP server).
+   * The home page's text for it, where the description is written for
+   * somewhere else (the print CV, the markdown, the MCP server): at most 160
+   * characters on a card, about 120 in a row under Also shipped.
    */
   standfirst?: string;
   website: string;
@@ -72,25 +72,23 @@ export type Project = {
   linkLabel?: string;
   /** Where it runs, e.g. "Web", "macOS", "iPhone · iPad · Apple TV". */
   platform?: string;
-  /** Which of the three things Steve works on this is the public version of. */
-  pillar?: PillarId;
   /**
    * Gets a card with its picture on the home page, in the order the projects
    * are listed. One without is a line under Also shipped, so a new side
    * project lands there by default and the cards stop multiplying.
    */
   featured?: boolean;
+  /**
+   * `false` keeps it off the home page's Also shipped list. The print CV, the
+   * markdown and the MCP server still list it.
+   */
+  listed?: boolean;
   /** The command that installs it, offered with a copy button on its card. */
   install?: string;
   /** The card's picture. Only a featured project needs one. */
   image?: string;
   /** What the picture shows, for anyone who cannot see it. */
   imageAlt?: string;
-  /**
-   * Which part of the picture to keep when its frame is a different shape, as
-   * a CSS `object-position`. Defaults to the top.
-   */
-  imageFocus?: string;
   /**
    * A demo that plays on the card, ported from the product's own site. The
    * `image` stays as its poster: what shows before the scene loads and with

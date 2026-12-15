@@ -12,11 +12,11 @@ describe("the home page", () => {
         .getAllByRole("heading", { level: 2 })
         .map((heading) => heading.textContent),
     ).toEqual([
-      "My CV, before the crew got to it.",
       "What's left is true.",
       "Things I made in my own time.",
       "Before this.",
       "Evenings and weekends.",
+      "How this page is made.",
     ]);
   });
 
@@ -41,9 +41,12 @@ describe("the home page", () => {
     }
   });
 
-  it("lists everything else under Also shipped", () => {
+  it("lists everything else that is listed under Also shipped", () => {
     render(<Page />);
-    for (const project of DATA.projects.filter((each) => !each.featured)) {
+    const listed = DATA.projects.filter(
+      (each) => !each.featured && each.listed !== false,
+    );
+    for (const project of listed) {
       expect(
         screen.getByRole("link", { name: project.name }),
       ).toBeInTheDocument();

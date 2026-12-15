@@ -16,6 +16,7 @@ const WORK: WorkExperience[] = [
       `I lead eight engineers. We build the component library and BI tooling that 20+ applications across the firm ship on.`,
       `Built the scaffolding that turns a new project's setup from weeks into days. Pre-approved patterns, no blank page.`,
       `UI lead for Risk Technology: I set the technology direction and argue for sensible defaults.`,
+      `I build the area's AI tools too: chat bots, AI components, skills, MCP servers and UI renderers.`,
       `On the Risk Technology AI working group, setting the standards for how the area adopts and reuses AI.`,
       `Collapsed 10+ internal microsites into one documentation pipeline with a searchable index of components, AI skills, MCPs and APIs.`,
     ],
@@ -103,7 +104,7 @@ export const DATA: Resume = {
     "2014-06-30",
   )}+ years, ${yearsAtJPMorgan} of them at JPMorgan Chase.
 
-I work on three things. A pattern and component library on top of the firm's design system, which twenty-plus internal applications ship on. The developer tooling around it: application scaffolding, BI tooling and one documentation pipeline. And AI, on the Risk Technology working group that sets how the area adopts and reuses it. I lead the eight engineers who build the library and the tooling.
+I work on three things. A pattern and component library on top of the firm's design system, which twenty-plus internal applications ship on. The developer tooling around it: application scaffolding, BI tooling and one documentation pipeline. And AI: the area's chat bots, components, skills, MCP servers and UI renderers, and a seat on the Risk Technology working group that sets how the area adopts and reuses it. I lead the eight engineers who build the library and the tooling.
 
 I care most about the parts that are hard to retrofit later: accessibility, API design, and sensible defaults.`,
   // Same groups and names as the CV. The home page lists them by group in
@@ -146,19 +147,19 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       id: "ai",
       name: "AI",
       atWork:
-        "On the Risk Technology AI working group, setting the standards for how the area adopts and reuses AI.",
+        "I build AI tools for the area: chat bots, components, skills, MCP servers and UI renderers. I also sit on the Risk Technology AI working group, which sets how the area adopts and reuses AI.",
     },
     {
       id: "developer-tooling",
       name: "Developer tooling",
       atWork:
-        "Scaffolding that turns a new project's setup from weeks into days, and one documentation pipeline where there were 10+ microsites.",
+        "Scaffolding that turns a new project's setup from weeks into days, and one documentation pipeline in place of a scatter of microsites.",
     },
     {
       id: "component-libraries",
       name: "Component libraries",
       atWork:
-        "A pattern and component library on top of the firm's design system. Twenty-plus internal applications ship on it.",
+        "A pattern and component library on top of the firm's design system. Internal applications across the firm ship on it.",
     },
   ],
   contact: {
@@ -233,7 +234,9 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
   projects: [
     // The order here is the order on the page. The `featured` ones get a card:
     // the three Mac apps, which play their own demos, then Caley and Marquee
-    // TV. Everything else is a line under Also shipped.
+    // TV. Everything else is a line under Also shipped, unless it says
+    // `listed: false`: the print CV, the markdown and the MCP server list every
+    // project, the home page only the four worth a line.
     {
       name: "Snag",
       description:
@@ -241,11 +244,12 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       website: "https://thesnag.app",
       github: "https://github.com/stevenmckinnon/snag",
       platform: "macOS",
-      pillar: "ai",
       image: "/snag-demo.png",
       scene: "snag",
       featured: true,
       install: "brew install --cask stevenmckinnon/tap/snag",
+      standfirst:
+        "A Mac app with a snail in a site hat who inspects your app's screens, stickers whatever he would send back and writes the snag list.",
       imageAlt: "Snag's snail beside a signed-off snag list.",
     },
     {
@@ -255,11 +259,12 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       website: "https://thebinman.app",
       github: "https://github.com/stevenmckinnon/bin-man",
       platform: "macOS",
-      pillar: "developer-tooling",
       image: "/binman-demo.png",
       scene: "bin-man",
       featured: true,
       install: "brew install --cask stevenmckinnon/tap/bin-man",
+      standfirst:
+        "A Mac cleaner with a hermit crab in hi-vis. You tick the caches and old builds that go; on bin day they go to the Trash, where they can be put back.",
       imageAlt: "Bin Man's street, with the crab beside a row of bins.",
     },
     {
@@ -269,11 +274,12 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       website: "https://usedashbar.com",
       github: "https://github.com/stevenmckinnon/dashbar",
       platform: "macOS",
-      pillar: "ai",
       image: "/dashbar-demo.png",
       scene: "dashbar",
       featured: true,
       install: "brew install --cask stevenmckinnon/tap/dashbar",
+      standfirst:
+        "A menu bar app that shows which Claude Code and Codex agents are working, how much of your plan is left, and which dev servers are sitting idle.",
       imageAlt: "Dashbar's overview window and menu bar panel.",
     },
     {
@@ -286,9 +292,8 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       featured: true,
       imageAlt:
         "Caley's dashboard on a phone, with invoices and what has been paid.",
-      imageFocus: "left top",
       standfirst:
-        "An invoicing app built on Next.js and Prisma. It issues invoices, chases them by email through Resend, and tracks what has actually been paid.",
+        "Invoicing built on Next.js and Prisma. It issues invoices, chases them by email through Resend, and tracks what has actually been paid.",
     },
     {
       // Lead with what it is to the person using it. The App Store subtitle
@@ -303,6 +308,8 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       image: "/marquee-demo.png",
       featured: true,
       imageAlt: "Marquee TV's library of films and series.",
+      standfirst:
+        "A player for your own playlists on iPhone, iPad and Apple TV. It turns M3U files and Xtream logins into a library of live TV, films and series.",
     },
     {
       name: "Log Dumper",
@@ -310,7 +317,8 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       website: "/log-dumper",
       github: "https://github.com/stevenmckinnon/log-dumper",
       platform: "Library",
-      pillar: "developer-tooling",
+      standfirst:
+        "Captures user actions and errors in React apps, with a live DevTools panel and logs you can download.",
     },
     {
       name: "xray.",
@@ -318,7 +326,8 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       website: "https://xray-styles.vercel.app/",
       github: "https://github.com/stevenmckinnon/xray",
       platform: "Dev tool",
-      pillar: "component-libraries",
+      standfirst:
+        "A dev-time overlay that maps computed styles back to your design tokens and flags values that only work in one theme.",
     },
     {
       // Named by its address, not "this site": the same line is read on paper
@@ -329,7 +338,8 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       website: "https://github.com/stevenmckinnon/resume-nextjs",
       linkLabel: "Source",
       platform: "Web",
-      pillar: "component-libraries",
+      standfirst:
+        "This site: a pixel street drawn by the same sprite code as Snag and Bin Man. It doubles as an MCP server.",
     },
     {
       name: "CareerWealth",
@@ -338,6 +348,8 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       website: "https://careerwealth.dev",
       github: "https://github.com/stevenmckinnon/career-dashboard",
       platform: "Web",
+      standfirst:
+        "Plots career paths against projected earnings, so you can see what each move is worth.",
     },
     {
       name: "Photography Portfolio",
@@ -345,6 +357,7 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       website: "https://stevenmckinnon.co.uk",
       github: "https://github.com/stevenmckinnon/photography",
       platform: "Web",
+      listed: false,
     },
     {
       name: "Biosite",
@@ -352,6 +365,7 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       website: "https://www.mckinnon.bio",
       github: "https://github.com/stevenmckinnon/biosite",
       platform: "Web",
+      listed: false,
     },
   ],
 } as const;

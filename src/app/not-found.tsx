@@ -18,7 +18,7 @@ export default function NotFound() {
       <div className="flex flex-wrap items-end gap-x-14 gap-y-9">
         <div className="max-w-[640px] min-w-0">
           <p>
-            <span className="bg-hivis font-pixel shadow-px-2 inline-block px-2.5 py-2 text-sm/none">
+            <span className="bg-hivis text-on-hivis font-pixel shadow-px-2 inline-block px-2.5 py-2 text-sm/none">
               404
             </span>
           </p>

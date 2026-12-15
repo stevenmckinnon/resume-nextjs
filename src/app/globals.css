@@ -2,10 +2,15 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* There is one theme and nothing ever sets `.dark`. The variant is pinned to
-   the class so the kit components' `dark:` styles stay off, instead of
-   following the system setting. */
+/* Nothing ever sets `.dark`. The variant is pinned to the class so the kit
+   components' `dark:` styles stay off, instead of following the system
+   setting. The page's night is not `dark:`: it is the same tokens with other
+   values, under `data-scene="evenings"` on <html> (see the Scenes block). */
 @custom-variant dark (&:is(.dark *));
+
+/* For the few things that are laid out differently at night, not just
+   coloured differently: the Evenings section, mostly. */
+@custom-variant evening (&:where([data-scene="evenings"], [data-scene="evenings"] *));
 
 html {
   scroll-behavior: smooth;
@@ -159,13 +164,19 @@ html {
   --color-terra: var(--terra);
   --color-night: var(--night);
   --color-stamp: var(--stamp);
+  --color-edge: var(--edge);
+  --color-well: var(--well);
+  --color-on-well: var(--on-well);
+  --color-on-hivis: var(--on-hivis);
   /* Borders are drawn as hard shadows three pixels thick, and a raised thing
-     sits on two more steps of the same, as on Bin Man's site. Nothing blurs. */
-  --shadow-px: 0 0 0 3px var(--ink);
-  --shadow-px-2: 0 0 0 2px var(--ink);
+     sits on two more steps of the same, as on Bin Man's site. Nothing blurs.
+     By day the edge and the drop are both ink; at night the edge is light and
+     the drop is darker than the page, so a card still stands up off it. */
+  --shadow-px: 0 0 0 3px var(--edge);
+  --shadow-px-2: 0 0 0 2px var(--edge);
   --shadow-lift:
-    0 0 0 3px var(--ink), 3px 3px 0 3px var(--ink), 6px 6px 0 3px var(--ink);
-  --shadow-lift-2: 0 0 0 2px var(--ink), 3px 3px 0 2px var(--ink);
+    0 0 0 3px var(--edge), 3px 3px 0 3px var(--drop), 6px 6px 0 3px var(--drop);
+  --shadow-lift-2: 0 0 0 2px var(--edge), 3px 3px 0 2px var(--drop);
   /* Additive throughout. This scale used to switch to multipliers at 2xl
      (*1.8, *2.2, *2.6), so the large sizes ballooned away from the base and
      every big surface read as over-rounded. Even 4px steps keep the whole
@@ -186,8 +197,8 @@ html {
 
 :root {
   /* One visual world, shared with the two apps: speech-bubble paper and ink,
-     hi-vis yellow, council green, terracotta and a night-sky navy. There is one
-     theme. Text colours are measured against the paper: ink is 14.4:1, ink-2
+     hi-vis yellow, council green, terracotta and a night-sky navy. This is the
+     day; the evenings are in the Scenes block below. Text colours are measured against the paper: ink is 14.4:1, ink-2
      7.9:1, the stamp green 5:1 and terracotta 5.4:1. Hi-vis is only ever a fill
      under ink (12.2:1), never a text colour. */
   --paper: #fff8e7;
@@ -201,6 +212,15 @@ html {
   --terra: #b4432a;
   --night: #111942;
   --stamp: #1e7a47;
+  /* A pixel border, and the stepped drop under a raised thing. */
+  --edge: var(--ink);
+  --drop: var(--ink);
+  /* A surface that is dark in both scenes: the command strips, the footer,
+     the posters' backing. `on-well` is the text on it. */
+  --well: #24252b;
+  --on-well: #fff8e7;
+  /* The text on hi-vis, which is the one thing to press in both scenes. */
+  --on-hivis: #24252b;
 
   color-scheme: light;
 
@@ -247,6 +267,50 @@ html {
   --tracking-normal: normal;
 }
 
+/* ---- Scenes ---- */
+
+/* The evenings: the same names, at night. The page is the street's night sky,
+   cards a step lighter, ink a warm off-white, hi-vis unchanged. Measured, ink
+   is 14.6:1 on the paper and 12.9:1 on a card, ink-2 9.7:1 and 8.6:1, the
+   stamp green 8.7:1 on a card. The focus ring is hi-vis, 12.7:1 against the
+   paper. Council green and terracotta stay as they are: they are only ever
+   fills under on-well text. */
+:root[data-scene="evenings"] {
+  --paper: #111942;
+  --paper-2: #212b5e;
+  --ink: #f6eedb;
+  --ink-2: #cbc4b3;
+  --rule: #36427c;
+  --stamp: #7ad9a1;
+  --edge: #e9dfc6;
+  --drop: #060a24;
+  --well: #070b26;
+  --on-well: #f6eedb;
+
+  color-scheme: dark;
+
+  --card: #1a2353;
+  --popover: #1a2353;
+  --ring: var(--hivis);
+}
+
+/* The change after the page has loaded, when Glasgow's clock says evenings,
+   or the switch is pressed: a short fade, not a snap. SceneKeeper sets
+   data-scene-fade for as long as it takes. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-scene-fade],
+  :root[data-scene-fade] *,
+  :root[data-scene-fade] *::before,
+  :root[data-scene-fade] *::after {
+    transition:
+      background-color 300ms ease,
+      color 300ms ease,
+      border-color 300ms ease,
+      box-shadow 300ms ease,
+      outline-color 300ms ease;
+  }
+}
+
 /* ---- The crew ---- */
 
 /* Sprites are drawn one canvas pixel to a cell and scaled up by the browser. */
@@ -278,6 +342,74 @@ canvas[data-street] {
 @container (min-width: 1100px) {
   canvas[data-street] {
     --cell: 5px;
+  }
+}
+
+@container (min-width: 1300px) {
+  canvas[data-street] {
+    --cell: 6px;
+  }
+}
+
+/* Room over the canvas for a speech bubble. Where the cells are big there is
+   sky enough above everyone's heads for it, and the street can sit close
+   under the headline. At night the sky starts under the headroom, so a bubble
+   up there is on paper. */
+[data-street-frame] {
+  container: street-frame / inline-size;
+}
+
+[data-street-root] {
+  --headroom: 90px;
+  padding-top: var(--headroom);
+}
+
+[data-street-root][data-night] {
+  background: linear-gradient(
+    var(--paper) 0 var(--headroom),
+    var(--night) 0
+  );
+}
+
+@container street-frame (min-width: 640px) {
+  [data-street-root] {
+    --headroom: 118px;
+  }
+}
+
+@container street-frame (min-width: 1300px) {
+  [data-street-root] {
+    --headroom: 24px;
+  }
+}
+
+/* On a phone the first draft is much taller than the headline it becomes.
+   The sheet holds no more than the headline's height plus what the draft
+   needs beyond the street's headroom (90px, less the 12px gap), so the draft's
+   tail runs into that headroom while it plays, when the street's bubble is
+   hidden, and the finished headline sits close over the street. */
+@media (width < 640px) {
+  [data-draft-sizer],
+  [data-hero-sheet] > h1[data-drafting] {
+    margin-bottom: -78px;
+  }
+}
+
+/* The hero's headline, before the script that edits it has started. With a
+   script coming and motion allowed, the first thing seen should be the first
+   draft, not the finished headline about to be swapped for it, so the
+   headline waits, in its reserved space, for the script to say which. If the
+   script never arrives it shows anyway. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-hero-sheet]:not([data-live]) > h1 {
+    opacity: 0;
+    animation: hero-late 0s 2.5s forwards;
+  }
+}
+
+@keyframes hero-late {
+  to {
+    opacity: 1;
   }
 }
 

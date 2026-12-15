@@ -17,16 +17,18 @@ type ProductCardProps = {
     | "linkLabel"
     | "image"
     | "imageAlt"
-    | "imageFocus"
     | "scene"
     | "install"
   >;
-  /** The small label: which line of work this is, or where it runs. */
+  /** The small label: what the thing is, a Mac app or a web app. */
   tag: string;
   /** Whoever the product belongs to sits on top of its card. */
   sitter?: "snail" | "crab";
-  /** A card on its side, picture left. `row` says from which width. */
-  row?: "md" | "lg";
+  /**
+   * The lead lies on its side from 900px, the demo on the left at three fifths
+   * of the width; the others stand up, picture on top.
+   */
+  lead?: boolean;
   className?: string;
 };
 
@@ -42,7 +44,7 @@ export function ProductCard({
   project,
   tag,
   sitter,
-  row,
+  lead,
   className,
 }: ProductCardProps) {
   const scene = useRef<SceneHandle>(null);
@@ -51,10 +53,9 @@ export function ProductCard({
     <article
       className={cn(
         "bg-card shadow-lift relative flex min-w-0 flex-col",
-        row === "md" && "min-[800px]:flex-row",
-        row === "lg" && "min-[1140px]:flex-row",
+        lead && "min-[900px]:flex-row",
         // One to a row, a card with somebody sitting on it needs room above for them.
-        sitter && "max-[799px]:not-first:mt-13",
+        sitter && !lead && "max-[799px]:mt-18",
         className,
       )}
     >
@@ -75,11 +76,12 @@ export function ProductCard({
 
       <div
         className={cn(
-          "bg-ink border-ink relative aspect-16/10 flex-none overflow-hidden border-b-3",
-          row === "md" &&
-            "min-[800px]:aspect-auto min-[800px]:min-h-[250px] min-[800px]:w-[46%] min-[800px]:border-r-3 min-[800px]:border-b-0",
-          row === "lg" &&
-            "min-[1140px]:aspect-auto min-[1140px]:min-h-[250px] min-[1140px]:w-[46%] min-[1140px]:border-r-3 min-[1140px]:border-b-0",
+          "bg-well border-edge relative flex-none overflow-hidden border-b-3",
+          // A demo's stage is drawn at 16:10. A still keeps the whole poster:
+          // it is letterboxed rather than cropped, so no words are cut.
+          project.scene ? "aspect-16/10" : "aspect-video",
+          lead &&
+            "min-[900px]:w-[60%] min-[900px]:self-center min-[900px]:border-r-3 min-[900px]:border-b-0",
         )}
       >
         {project.image && (
@@ -87,9 +89,12 @@ export function ProductCard({
             src={project.image}
             alt={project.imageAlt ?? ""}
             fill
-            sizes="(min-width: 1140px) 370px, (min-width: 800px) 46vw, 92vw"
-            className="object-cover"
-            style={{ objectPosition: project.imageFocus ?? "top" }}
+            sizes={
+              lead
+                ? "(min-width: 1160px) 670px, (min-width: 900px) 58vw, 92vw"
+                : "(min-width: 1160px) 550px, (min-width: 800px) 46vw, 92vw"
+            }
+            className={project.scene ? "object-cover" : "object-contain"}
           />
         )}
         {project.scene && (
@@ -97,9 +102,28 @@ export function ProductCard({
         )}
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-2.5 px-5.5 pt-5 pb-5.5">
-        <div className="flex min-h-7 items-center justify-between gap-3">
-          <span className="bg-paper-2 font-pixel shadow-px-2 px-2 py-1.5 text-xs/none">
+      <div
+        className={cn(
+          "flex min-w-0 flex-1 flex-col gap-2.5 px-4 pt-4 pb-4.5 sm:px-5 sm:pb-5",
+          lead && "min-[900px]:justify-center min-[900px]:gap-3.5 min-[900px]:p-8",
+        )}
+      >
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <h3
+            className={cn(
+              "font-display text-3xl/[1.05] font-extrabold tracking-[-0.02em]",
+              lead && "min-[900px]:text-5xl/[1]",
+            )}
+          >
+            <a
+              href={project.website}
+              {...external(project.website)}
+              className="underline decoration-2 underline-offset-[5px]"
+            >
+              {project.name}
+            </a>
+          </h3>
+          <span className="bg-paper-2 font-code shadow-px-2 px-2 py-1.5 text-xs/none font-medium tracking-[0.06em] uppercase">
             {tag}
           </span>
           {project.scene && (
@@ -108,31 +132,44 @@ export function ProductCard({
               data-needs-js
               onClick={() => scene.current?.replay()}
               // With reduced motion the scene never mounts, so there is nothing to replay.
-              className="font-pixel hover:text-stamp cursor-pointer px-0.5 py-2 text-xs/none underline underline-offset-[3px] motion-reduce:hidden"
+              className="font-code hover:text-stamp ml-auto cursor-pointer px-0.5 py-2 text-xs/none font-medium tracking-[0.06em] uppercase underline underline-offset-[3px] motion-reduce:hidden"
             >
-              Play it again
+              {/* Short on a phone, so it stays on the name's line. */}
+              <span className="sm:hidden">Replay</span>
+              <span className="max-sm:hidden">Play it again</span>
               <span className="sr-only">: the {project.name} demo</span>
             </button>
           )}
         </div>
-        <h3 className="font-display text-3xl/[1.05] font-extrabold tracking-[-0.02em]">
-          <a
-            href={project.website}
-            {...external(project.website)}
-            className="underline decoration-2 underline-offset-[5px]"
-          >
-            {project.name}
-          </a>
-        </h3>
-        <p>{project.description}</p>
-        <div className="mt-auto pt-1">
+        <p
+          className={cn(
+            "text-[15px]/[1.5] sm:text-base",
+            // A named breakpoint, so it lands after `sm:` in the CSS.
+            lead && "lg:text-lg",
+          )}
+        >
+          {project.description}
+        </p>
+        <div className={cn("pt-1", lead ? "min-[900px]:pt-3" : "mt-auto")}>
           {project.install ? (
-            <CopyCommand command={project.install} />
+            <>
+              <CopyCommand command={project.install} />
+              {lead && (
+                <a
+                  href={project.website}
+                  {...external(project.website)}
+                  className="font-code hover:text-stamp mt-4 hidden py-1 min-[900px]:inline-block text-xs/none font-medium tracking-[0.06em] uppercase underline underline-offset-[3px]"
+                >
+                  {project.linkLabel ?? "Visit"}
+                  <span className="sr-only">: {project.name}</span>
+                </a>
+              )}
+            </>
           ) : (
             <a
               href={project.website}
               {...external(project.website)}
-              className="bg-card font-pixel shadow-lift-2 hover:bg-hivis active:shadow-px-2 inline-block px-3.5 py-3 text-[13px]/none no-underline transition-[translate,box-shadow] duration-75 ease-[steps(2)] active:translate-[3px] motion-reduce:transition-none"
+              className="bg-card font-pixel shadow-lift-2 hover:bg-hivis hover:text-on-hivis active:shadow-px-2 inline-block px-3.5 py-3 text-[13px]/none no-underline transition-[translate,box-shadow] duration-75 ease-[steps(2)] active:translate-[3px] motion-reduce:transition-none"
             >
               {project.linkLabel ?? "Visit"}
               <span className="sr-only">: {project.name}</span>

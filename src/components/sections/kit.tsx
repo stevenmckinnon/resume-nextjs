@@ -20,6 +20,13 @@ export const KICKER = "text-ink-2 mt-3.5 max-w-[58ch]";
 export const SECTION = "scroll-mt-6 pt-24";
 
 /**
+ * The room a raised card needs: its drawn border is three pixels outside its
+ * box and its drop six more to the right and below, so with this the whole of
+ * it, drop and all, stays inside the page's column.
+ */
+export const LIFTED = "mt-[3px] mr-[9px] mb-[9px] ml-[3px]";
+
+/**
  * A small label or a date: read as data, so in the code face. The pixel face
  * is kept for buttons, the wordmark and what the characters say.
  */
@@ -42,7 +49,7 @@ const bullets = (description: WorkExperience["description"]) =>
   Array.isArray(description) ? description : description ? [description] : [];
 
 const RoleLines = ({ lines }: { lines: string[] }) => (
-  <ul className="text-ink-2 marker:text-ink mt-1.5 list-[square] space-y-1 pl-5">
+  <ul className="text-ink-2 marker:text-ink mt-3 list-[square] space-y-1.5 pl-5">
     {lines.map((line) => (
       <li key={line}>{line}</li>
     ))}
@@ -70,7 +77,7 @@ export const Role = ({
         <h3 className={ROW_TITLE}>
           {role.title}, {role.company}
         </h3>
-        <p className="text-ink-2">{first}</p>
+        <p className="text-ink-2 mt-3">{first}</p>
         {rest.length > 0 &&
           (open ? (
             <RoleLines lines={rest} />

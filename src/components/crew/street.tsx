@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  crabGreeting,
-  greeting,
-  type Link,
-} from "@/lib/glasgow";
+import { crabGreeting, greeting, type Link } from "@/lib/glasgow";
 import {
   chooseScene,
   streetScene,
@@ -58,7 +54,6 @@ export type StreetHandle = {
   lid(open: boolean): void;
   say(who: Who, text: string): void;
 };
-
 
 const HELLO: Line = { who: "steve", text: "Hello. Have a look round." };
 const DAY_JOB: Link = { label: "The day job", href: "#work" };
@@ -426,7 +421,11 @@ export function Street({
         data-needs-js
         className="mx-auto flex w-full max-w-[1160px] flex-wrap items-center gap-3.5 px-6 pt-4"
       >
-        <span id={label} className="font-pixel text-[13px]/none">
+        <span
+          id={label}
+          // Read out, not shown, on a phone: the row has no room for it.
+          className="font-pixel text-[13px]/none max-sm:sr-only"
+        >
           Show me
         </span>
         <div

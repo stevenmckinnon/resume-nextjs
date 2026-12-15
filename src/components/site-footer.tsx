@@ -52,7 +52,8 @@ export const SiteFooter = () => {
             href="/api/cv"
             className={pixelButton(
               "hi",
-              "shadow-[0_0_0_3px_var(--on-well)] active:shadow-[0_0_0_3px_var(--on-well)]",
+              // Important, or the button's own dark border wins and is lost on the well.
+              "shadow-[0_0_0_3px_var(--on-well)]! active:shadow-[0_0_0_3px_var(--on-well)]!",
             )}
           >
             Download CV
@@ -65,7 +66,8 @@ export const SiteFooter = () => {
               rel="noopener noreferrer"
               className={pixelButton(
                 "plain",
-                "shadow-[0_0_0_3px_var(--on-well)] active:shadow-[0_0_0_3px_var(--on-well)]",
+                // Important, or the button's own dark border wins and is lost on the well.
+                "shadow-[0_0_0_3px_var(--on-well)]! active:shadow-[0_0_0_3px_var(--on-well)]!",
               )}
             >
               {name}

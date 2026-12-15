@@ -288,7 +288,7 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       website: "https://caley.app",
       github: "https://github.com/stevenmckinnon/invoice-app",
       platform: "Web",
-      image: "/caley-demo.png",
+      image: "/caley-poster.png",
       featured: true,
       imageAlt:
         "Caley's dashboard on a phone, with invoices and what has been paid.",

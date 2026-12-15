@@ -36,9 +36,14 @@ export const DayJob = () => {
           }}
         />
         {/* Listed AI first in the data; here in the order the headline says them. */}
-        <div className="mt-14 grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-x-10 gap-y-3">
+        {/* One column on a phone, three from there. Once the yard above is
+            side by side (879px: its container at 831px, and the page's
+            margins) the three take its columns, so each sits under a figure.
+            Both breakpoints in pixels: Tailwind cannot put a rem one and a
+            pixel one in order, and the later must win. */}
+        <div className="mt-14 grid gap-y-9 min-[640px]:grid-cols-3 min-[640px]:gap-x-6 min-[879px]:grid-cols-[92fr_104fr_81fr] min-[879px]:gap-x-0">
           {[...DATA.pillars].reverse().map((pillar) => (
-            <div key={pillar.id}>
+            <div key={pillar.id} className="min-[879px]:not-last:pr-10">
               <h3
                 className={cn(
                   LABEL,

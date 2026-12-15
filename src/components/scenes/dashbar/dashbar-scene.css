@@ -5,3 +5,17 @@
 /* The scene rests on the drawn runway and clears it to play. Cleared at once: the line's own transition would
    otherwise run it backwards first. */
 .scene-dashbar .in-runway[data-drawn="false"] .in-rw-used { transition: none; }
+
+/* The panel runs off the bottom of the tile, and where it stops is not between rows. It fades out over its last
+   rows instead, so no line of text is cut through. Inside the panel's own edges, in the stage's points. */
+.scene-dashbar .fd .ss-stage::after {
+  content: "";
+  position: absolute;
+  left: 17px;
+  bottom: 0;
+  width: 418px;
+  height: 44px;
+  background: linear-gradient(to bottom, transparent, var(--in-panel, #0f0f10) 72%);
+  pointer-events: none;
+  z-index: 2;
+}

@@ -49,12 +49,14 @@ export const Hero = () => {
         >
           <Image
             src="/me.jpg"
-            alt="Steve McKinnon, in a black T-shirt in front of a wall of leaves."
+            alt="Steve McKinnon in sunglasses and a blue zip-neck, on a hill with a city and green fields behind."
             fill
             loading="eager"
             fetchPriority="high"
-            sizes="(min-width: 1440px) 452px, (min-width: 1024px) 31vw, (min-width: 640px) 40vw, 100vw"
-            className="object-cover object-[50%_30%]"
+            // Beside the headline the slot is taller than it is wide, so the
+            // 4:3 photo is drawn at the slot's height, 720px or so, and cut.
+            sizes="(min-width: 640px) 960px, 134vw"
+            className="object-cover object-[75%_50%]"
           />
         </div>
       </div>

@@ -105,7 +105,7 @@ export default async function OpengraphImage() {
         src={`data:image/jpeg;base64,${portrait.toString("base64")}`}
         width={PORTRAIT}
         height={size.height}
-        style={{ objectFit: "cover" }}
+        style={{ objectFit: "cover", objectPosition: "87% 50%" }}
       />
     </div>,
     {

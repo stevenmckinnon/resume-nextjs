@@ -3,7 +3,7 @@ import { DATA } from "@/data/resume";
 import { cn } from "@/lib/utils";
 import type { Project } from "@/types/resume";
 import { ProjectDrawing } from "./drawings";
-import { GUTTER, ROW_TITLE, SECTION, Title } from "./kit";
+import { GUTTER, ROW_COLUMNS, ROW_TITLE, SECTION, Title } from "./kit";
 
 const host = (url: string) =>
   url.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
@@ -55,11 +55,16 @@ export const Things = () => {
             tag={tagFor(project)}
             lead={index === 0}
             // Hairlines between the cards: one over each row, one down the
-            // middle of a pair.
+            // middle of a pair. The outer edges keep the page's gutter.
             className={cn(
               "border-rule",
-              index === 0 ? "@min-[640px]:col-span-2" : "border-t",
-              index > 0 && index % 2 === 0 && "@min-[640px]:border-l",
+              index === 0
+                ? "@min-[640px]:col-span-2 @min-[640px]:px-[5cqw]"
+                : "border-t",
+              index % 2 === 1 && "@min-[640px]:pl-[5cqw]",
+              index > 0 &&
+                index % 2 === 0 &&
+                "@min-[640px]:border-l @min-[640px]:pr-[5cqw]",
             )}
           />
         ))}
@@ -72,7 +77,9 @@ export const Things = () => {
             key={project.name}
             className={cn(
               GUTTER,
-              "border-rule hover:bg-paper-2 relative grid grid-cols-[52px_minmax(0,1fr)] items-center gap-x-5 gap-y-1 border-t py-5 @min-[700px]:grid-cols-[104px_minmax(0,1fr)_minmax(0,1.6fr)]",
+              "border-rule hover:bg-paper-2 relative grid grid-cols-[52px_minmax(0,1fr)] items-center gap-y-1 border-t py-5",
+              ROW_COLUMNS,
+              "max-sm:gap-x-5",
             )}
           >
             <ProjectDrawing name={project.name} />

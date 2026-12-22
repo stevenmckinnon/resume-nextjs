@@ -1,5 +1,4 @@
 import { DATA } from "@/data/resume";
-import { cn } from "@/lib/utils";
 import { LABEL, Role, ROW, ROW_TITLE, SECTION, Title } from "./kit";
 
 const yearOf = (value: string) => value.match(/\d{4}/)?.[0] ?? value;
@@ -31,7 +30,7 @@ export const Before = () => {
         ))}
         {DATA.education.map((education) => (
           <li key={education.school} className={ROW}>
-            <p className={cn(LABEL, "pt-1.5")}>
+            <p className={LABEL}>
               {yearOf(education.start)} to {yearOf(education.end)}
             </p>
             <h3 className={ROW_TITLE}>{education.degree}</h3>
@@ -40,7 +39,7 @@ export const Before = () => {
         ))}
         {/* What all of that was built with, said once and plainly. */}
         <li className={ROW}>
-          <p className={cn(LABEL, "pt-1.5")}>Throughout</p>
+          <p className={LABEL}>Throughout</p>
           <h3 className={ROW_TITLE}>What I work in</h3>
           <dl className="text-ink-2 space-y-1">
             {skillGroups.map(([group, names]) => (

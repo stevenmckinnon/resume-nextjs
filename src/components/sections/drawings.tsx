@@ -1,6 +1,7 @@
 import type { PillarId } from "@/types/resume";
 
-// Small line drawings on a 44 square, one stroke width throughout.
+// Small line drawings on a 44 square, one stroke width throughout. Each starts
+// at 6 across, so they all share a left edge.
 
 const Drawing = ({ children }: { children: React.ReactNode }) => (
   <svg
@@ -27,7 +28,7 @@ export const PILLAR_DRAWINGS: Record<PillarId, React.ReactNode> = {
   ),
   "developer-tooling": (
     <Drawing>
-      <path d="M8 40V6M22 40V6M36 40V6M8 13h28M8 27h28M8 27l14-14M22 27l14-14" />
+      <path d="M6 40V6M20 40V6M34 40V6M6 13h28M6 27h28M6 27l14-14M20 27l14-14" />
     </Drawing>
   ),
   ai: (
@@ -41,10 +42,10 @@ export const PILLAR_DRAWINGS: Record<PillarId, React.ReactNode> = {
 const PROJECT_PATHS: Record<string, string> = {
   "Log Dumper": "M6 9h32v26H6zM6 16h32M11 22h12M11 26h18M11 30h8",
   "xray.":
-    "M12 12h20v20H12zM4 12h5M35 12h5M4 32h5M35 32h5M12 4v5M32 4v5M12 35v5M32 35v5M17 22h10M22 17v10",
+    "M12 12h20v20H12zM6 12h4M34 12h4M6 32h4M34 32h4M12 6v4M32 6v4M12 34v4M32 34v4M17 22h10M22 17v10",
   "stevemckinnon.co.uk":
-    "M4 16h36v12H4zM10 16v5M16 16v7M22 16v5M28 16v7M34 16v5",
-  CareerWealth: "M6 5v34h34M11 33l9-9 7 4 11-15M31 13h7v7",
+    "M6 16h32v12H6zM11 16v5M16.5 16v7M22 16v5M27.5 16v7M33 16v5",
+  CareerWealth: "M6 5v34h32M11 33l9-9 7 4 11-15M31 13h7v7",
 };
 
 export const ProjectDrawing = ({ name }: { name: string }) => (

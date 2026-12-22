@@ -11,16 +11,20 @@ export const GUTTER = "px-5 @min-[640px]:px-[5cqw]";
 export const SECTION = "border-rule border-t";
 export const HEADING =
   "font-display w-fit text-[clamp(38px,5.8cqw,62px)]/none text-balance";
-export const KICKER = "text-ink-2 mt-3 max-w-[58ch]";
+export const KICKER = "text-ink-2 mt-3 max-w-[58ch] text-balance";
 export const LINK =
   "underline decoration-1 underline-offset-4 hover:decoration-2";
 /** A small label, a date, or what a thing is. */
 export const LABEL = "text-ink-2 text-[15px]/normal";
 
-/** A row: when or what, its name, and the words for it. */
+/** The three columns of a row, the same in every list down the page. */
+export const ROW_COLUMNS =
+  "gap-x-7 @min-[700px]:grid-cols-[132px_minmax(0,1fr)_minmax(0,1.2fr)]";
+/** A row: when or what, its name, and the words for it, on one baseline. */
 export const ROW = cn(
   GUTTER,
-  "border-rule grid gap-x-7 gap-y-1.5 border-t py-6 @min-[700px]:grid-cols-[132px_minmax(0,1fr)_minmax(0,1.2fr)]",
+  ROW_COLUMNS,
+  "border-rule grid items-baseline gap-y-1.5 border-t py-6",
 );
 export const ROW_TITLE = "font-display text-[28px]/[1.08] text-balance";
 
@@ -56,11 +60,23 @@ export const Title = ({
 export const shortMonth = (value: string) =>
   value.replace(/^([A-Za-z]{3})[a-z]*/, "$1");
 
+/** A title whose hyphenated words stay whole: "Front-End" does not split. */
+const unbroken = (title: string) =>
+  title.split(/(\S+-\S+)/).map((part, index) =>
+    index % 2 ? (
+      <span key={index} className="whitespace-nowrap">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+
 const bullets = (description: WorkExperience["description"]) =>
   Array.isArray(description) ? description : description ? [description] : [];
 
 const RoleLines = ({ lines }: { lines: string[] }) => (
-  <ul className="mt-3.5">
+  <ul className="mt-2.5">
     {lines.map((line) => (
       <li key={line} className="border-rule border-t py-2.5">
         {line}
@@ -83,7 +99,7 @@ export const Role = ({
   const [first, ...rest] = bullets(role.description);
   return (
     <Tag className={ROW}>
-      <p className={cn(LABEL, "pt-1.5")}>
+      <p className={LABEL}>
         {/* Two pieces that do not break, so a month keeps its year. */}
         <span className="whitespace-nowrap">{shortMonth(role.start)}</span>{" "}
         <span className="whitespace-nowrap">
@@ -92,7 +108,7 @@ export const Role = ({
       </p>
       <h3>
         <span data-measure="font-display" className={cn(ROW_TITLE, "block")}>
-          {role.title}
+          {unbroken(role.title)}
           <span className="sr-only">, </span>
         </span>
         <span className={cn(LABEL, "mt-1 block")}>{role.company}</span>

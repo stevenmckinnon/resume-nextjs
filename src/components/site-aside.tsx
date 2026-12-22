@@ -19,7 +19,7 @@ export const SiteAside = () => {
   const [first, ...rest] = DATA.name.split(" ");
 
   return (
-    <header className="border-rule flex flex-col gap-4 border-b px-5 pt-6 pb-7 lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-r lg:border-b-0 lg:px-6.5">
+    <header className="border-rule flex flex-col gap-4 border-b px-5 pt-6 pb-7 sm:px-[5vw] lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-r lg:border-b-0 lg:px-6.5">
       <Link
         href="/"
         className="font-display w-fit text-[40px]/[0.95] no-underline"
@@ -32,13 +32,13 @@ export const SiteAside = () => {
       </p>
       <nav
         aria-label="Sections"
-        className="border-rule mt-2 grid grid-cols-2 gap-x-5 border-b lg:grid-cols-1"
+        className="mt-2 grid grid-cols-2 gap-x-5 lg:grid-cols-1"
       >
         {SECTIONS.map(({ href, label }) => (
           <Link
             key={href}
             href={href}
-            className="border-rule flex min-h-11 items-center justify-between border-t no-underline hover:underline hover:underline-offset-4"
+            className="border-rule flex min-h-11 items-center justify-between border-t no-underline nth-last-[-n+2]:border-b hover:underline hover:underline-offset-4 lg:nth-last-2:border-b-0"
           >
             {label}
             <span aria-hidden="true">↓</span>

@@ -94,7 +94,8 @@ export const Measurements = ({ className }: { className?: string }) => {
         <span
           aria-hidden="true"
           className={cn(
-            "border-measure size-3 flex-none border",
+            // Red only once it is measuring: an empty red box reads as an error.
+            "size-3 flex-none border border-current",
             on && "bg-measure",
           )}
         />

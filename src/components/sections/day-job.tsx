@@ -3,7 +3,12 @@ import { cn } from "@/lib/utils";
 import { PILLAR_DRAWINGS } from "./drawings";
 import { Role, SECTION, Title } from "./kit";
 
-const CELL = "border-rule px-5 py-6.5 @min-[640px]:px-[2.4cqw]";
+// Three cells whose outer edges keep the page's gutter. The outer columns are
+// wider by the difference, so the text in all three is the same width.
+const CELL =
+  "border-rule px-5 py-6.5 @min-[640px]:px-[2.4cqw] @min-[640px]:first:pl-[5cqw] @min-[640px]:last:pr-[5cqw]";
+const COLUMNS =
+  "@min-[640px]:grid-cols-[34.2cqw_minmax(0,1fr)_34.2cqw]";
 
 /** The three figures, the three lines of work, and the role he is in now. */
 export const DayJob = () => {
@@ -12,7 +17,7 @@ export const DayJob = () => {
   return (
     <section id="work" aria-labelledby="work-heading" className={SECTION}>
       <Title id="work-heading">The day job</Title>
-      <dl className="border-rule grid grid-cols-3 border-t">
+      <dl className={cn("border-rule grid grid-cols-3 border-t", COLUMNS)}>
         {DATA.highlights.map(({ value, label }) => (
           <div
             key={label}
@@ -34,7 +39,7 @@ export const DayJob = () => {
         ))}
       </dl>
       {/* Listed AI first in the data; here in the order the headline says them. */}
-      <div className="border-rule grid border-t @min-[640px]:grid-cols-3">
+      <div className={cn("border-rule grid border-t", COLUMNS)}>
         {[...DATA.pillars].reverse().map((pillar) => (
           <div
             key={pillar.id}

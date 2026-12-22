@@ -55,7 +55,7 @@ export function ProductCard({
       className={cn(
         "flex min-w-0 flex-col gap-4.5 p-5 @min-[640px]:p-[2.4cqw]",
         lead &&
-          "@min-[800px]:grid @min-[800px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] @min-[800px]:items-end @min-[800px]:gap-7",
+          "@min-[900px]:grid @min-[900px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] @min-[900px]:items-end @min-[900px]:gap-7",
         className,
       )}
     >
@@ -88,7 +88,7 @@ export function ProductCard({
             data-measure="font-display"
             className={cn(
               "font-display text-4xl/none",
-              lead && "@min-[800px]:text-[clamp(48px,7cqw,76px)]/[0.95]",
+              lead && "@min-[900px]:text-[clamp(48px,7cqw,76px)]/[0.95]",
             )}
           >
             <a
@@ -116,7 +116,7 @@ export function ProductCard({
           )}
         </div>
         <p className="text-ink-2 mt-2.5">{project.description}</p>
-        <p className={cn(LABEL, "mt-2 mb-4")}>
+        <p className={cn(LABEL, "mt-2")}>
           {tag},{" "}
           <a
             href={project.website}
@@ -128,7 +128,7 @@ export function ProductCard({
           </a>
         </p>
         {project.install && (
-          <div className="mt-auto">
+          <div className="mt-auto pt-4">
             <CopyCommand command={project.install} />
           </div>
         )}

@@ -1,10 +1,15 @@
 "use client";
 
-import { Actor } from "@/components/crew/actor";
-import { CopyCommand } from "@/components/crew/copy-command";
-import { pixelButton } from "@/components/crew/pixel-button";
+import { CopyCommand } from "@/components/copy-command";
 import { MotionProvider } from "@/components/motion-provider";
-import { HEADING, KICKER, LABEL, Wrap } from "@/components/sections/kit";
+import {
+  GUTTER,
+  HEADING,
+  KICKER,
+  LABEL,
+  LINK,
+  button,
+} from "@/components/sections/kit";
 import { cn } from "@/lib/utils";
 import {
   LogDevTools,
@@ -32,8 +37,8 @@ interface AppLogContext {
 /** Kept outside the component so the named logger is not looked up again every render. */
 const AUTH_OPTIONS = { forwardToConsole: true };
 
-const PANEL = "bg-card shadow-lift m-[3px] flex flex-col gap-4 p-6";
-const PANEL_TITLE = "font-display text-2xl/tight font-bold tracking-[-0.01em]";
+const PANEL = "border-rule flex flex-col gap-4 border-t pt-5 pb-3";
+const PANEL_TITLE = "font-display w-fit text-[28px]/[1.1]";
 
 const Panel = ({
   label,
@@ -46,8 +51,10 @@ const Panel = ({
 }) => (
   <section aria-label={title} className={PANEL}>
     <div>
-      <p className={cn(LABEL, "text-ink-2")}>{label}</p>
-      <h2 className={cn(PANEL_TITLE, "mt-1.5")}>{title}</h2>
+      <p className={LABEL}>{label}</p>
+      <h2 data-measure="font-display" className={cn(PANEL_TITLE, "mt-1")}>
+        {title}
+      </h2>
     </div>
     {children}
   </section>
@@ -56,9 +63,6 @@ const Panel = ({
 const Buttons = ({ children }: { children: React.ReactNode }) => (
   <div className="flex flex-wrap gap-2">{children}</div>
 );
-
-const small = (tone: "hi" | "plain" = "plain") =>
-  pixelButton(tone, "min-h-11 px-4 text-sm/[1.1]");
 
 /** The default logger, at every level, with a count to put in the context. */
 const Counter = () => {
@@ -95,7 +99,7 @@ const Counter = () => {
           type="button"
           onClick={takeAway}
           aria-label="Take one away"
-          className={pixelButton("plain", "min-w-12 text-xl")}
+          className={button("line", "min-w-12 text-xl")}
         >
           -
         </button>
@@ -103,12 +107,8 @@ const Counter = () => {
           key={count}
           initial={{ scale: 1.25 }}
           animate={{ scale: 1 }}
-          // Two steps, not a glide: the page's buttons move the same way.
-          transition={{
-            duration: 0.15,
-            ease: (t: number) => Math.ceil(t * 2) / 2,
-          }}
-          className="font-display min-w-[2ch] text-center text-5xl/none font-extrabold tabular-nums"
+          transition={{ duration: 0.15, ease: "easeOut" }}
+          className="font-display min-w-[2ch] text-center text-6xl/none tabular-nums"
         >
           {count}
         </motion.output>
@@ -116,16 +116,16 @@ const Counter = () => {
           type="button"
           onClick={add}
           aria-label="Add one"
-          className={pixelButton("hi", "min-w-12 text-xl")}
+          className={button("solid", "min-w-12 text-xl")}
         >
           +
         </button>
       </div>
       <Buttons>
-        <button type="button" onClick={warn} className={small()}>
+        <button type="button" onClick={warn} className={button()}>
           Log a warning
         </button>
-        <button type="button" onClick={fail} className={small()}>
+        <button type="button" onClick={fail} className={button()}>
           Log an error
         </button>
       </Buttons>
@@ -154,7 +154,7 @@ const Auth = () => {
           onClick={() =>
             logInfo("User logged in", { userId: "user_123", action: "login" })
           }
-          className={small()}
+          className={button()}
         >
           Log in
         </button>
@@ -163,7 +163,7 @@ const Auth = () => {
           onClick={() =>
             logWarn("Session expiring soon", { userId: "user_123" })
           }
-          className={small()}
+          className={button()}
         >
           Session warning
         </button>
@@ -172,7 +172,7 @@ const Auth = () => {
           onClick={() =>
             logError(new Error("Auth token expired"), { userId: "user_123" })
           }
-          className={small()}
+          className={button()}
         >
           Auth error
         </button>
@@ -197,7 +197,7 @@ const Crash = () => {
         <button
           type="button"
           onClick={() => setBroken(true)}
-          className={small()}
+          className={button()}
         >
           Crash it
         </button>
@@ -207,10 +207,10 @@ const Crash = () => {
 };
 
 const LEVEL: Record<LogLevel, string> = {
-  debug: "bg-ink-2 text-paper",
-  info: "bg-council text-on-well",
+  debug: "bg-on-well/20 text-on-well",
+  info: "bg-success text-white",
   warn: "bg-paper-2 text-ink",
-  error: "bg-terra text-on-well",
+  error: "bg-destructive text-white",
 };
 
 const time = (iso: string) =>
@@ -254,15 +254,10 @@ const Console = () => {
   };
 
   return (
-    <section aria-labelledby="console-heading" className="relative mt-[78px]">
-      <Actor
-        who="crab"
-        mood={entries.length ? "clipboard" : "idle"}
-        className="pointer-events-none absolute right-5 bottom-full w-[130px]"
-      />
-      <div className="bg-well text-on-well shadow-lift m-[3px]">
-        <div className="border-on-well/25 flex items-center justify-between gap-3 border-b-2 px-4 py-3">
-          <h2 id="console-heading" className={LABEL}>
+    <section aria-labelledby="console-heading">
+      <div className="bg-well text-on-well">
+        <div className="border-on-well/25 flex items-center justify-between gap-3 border-b px-4 py-3">
+          <h2 id="console-heading" className="font-medium">
             Console
           </h2>
           <p className={cn(LABEL, "text-on-well/70")}>
@@ -274,7 +269,7 @@ const Console = () => {
           role="log"
           aria-label="Log lines"
           tabIndex={0}
-          className="font-code h-[260px] overflow-y-auto px-4 py-3 text-[11.5px]/[1.7] lg:h-[360px]"
+          className="font-code h-[260px] overflow-y-auto px-4 py-3 text-[11.5px]/[1.7] @min-[760px]:h-[360px]"
         >
           {entries.length === 0 && (
             <li className="text-on-well/70">Nothing yet. Press a button.</li>
@@ -308,11 +303,11 @@ const Console = () => {
         <button
           type="button"
           onClick={() => main.downloadLog("log-dumper-demo.json")}
-          className={small()}
+          className={button()}
         >
           Download the log
         </button>
-        <button type="button" onClick={clear} className={small()}>
+        <button type="button" onClick={clear} className={button()}>
           Clear
         </button>
       </div>
@@ -327,16 +322,12 @@ const Console = () => {
 
 const Intro = () => (
   <>
-    <Link
-      href="/#things"
-      className={cn(
-        LABEL,
-        "hover:text-stamp inline-block py-2 underline underline-offset-[3px]",
-      )}
-    >
+    <Link href="/#things" className={cn(LINK, "inline-block py-2")}>
       Back to Things I made
     </Link>
-    <h1 className={cn(HEADING, "mt-6")}>Log Dumper</h1>
+    <h1 data-measure="font-display" className={cn(HEADING, "mt-6")}>
+      Log Dumper
+    </h1>
     <p className={KICKER}>
       A TypeScript library for React. It records what people did and what broke,
       shows it in a live panel and hands it over as JSON. Everything on this
@@ -349,7 +340,7 @@ const Intro = () => (
           href={NPM}
           target="_blank"
           rel="noopener noreferrer"
-          className={small()}
+          className={button()}
         >
           npm
         </a>
@@ -357,7 +348,7 @@ const Intro = () => (
           href={GITHUB}
           target="_blank"
           rel="noopener noreferrer"
-          className={small()}
+          className={button()}
         >
           GitHub
         </a>
@@ -367,43 +358,40 @@ const Intro = () => (
 );
 
 const Demo = () => (
-  <Wrap className="pt-16">
+  <div className={cn(GUTTER, "pt-12 pb-16")}>
     <Intro />
-    <div className="mt-16 grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
+    <div className="mt-16 grid gap-x-10 gap-y-8 @min-[760px]:grid-cols-2 @min-[760px]:items-start">
       <div className="flex flex-col gap-8">
         <Counter />
         <Auth />
         <Crash />
       </div>
-      <div className="lg:sticky lg:top-6">
+      <div className="@min-[760px]:sticky @min-[760px]:top-6">
         <Console />
       </div>
     </div>
-  </Wrap>
+  </div>
 );
 
 /** What the error boundary shows once something has crashed. */
 const Fallback = ({ error, reset }: { error: Error; reset: () => void }) => (
-  <Wrap className="pt-16">
-    <div className="flex flex-wrap items-end gap-x-14 gap-y-9">
-      <div className="max-w-[640px] min-w-0">
-        <p className={cn(LABEL, "text-ink-2")}>Error boundary</p>
-        <h1 className={cn(HEADING, "mt-4")}>Caught it.</h1>
-        <p className="text-ink-2 mt-5 max-w-[46ch] text-lg">
-          The boundary logged the crash and put this up instead of a blank page.
-        </p>
-        <pre className="bg-well text-on-well font-code shadow-px-2 mt-6 p-3 text-[11.5px]/[1.6] whitespace-pre-wrap">
-          {error.message}
-        </pre>
-        <div className="mt-8">
-          <button type="button" onClick={reset} className={pixelButton("hi")}>
-            Put it back
-          </button>
-        </div>
+  <div className={cn(GUTTER, "pt-12 pb-16")}>
+    <div className="max-w-[640px]">
+      <p className={LABEL}>Error boundary</p>
+      <h1 className={cn(HEADING, "mt-4")}>Caught it.</h1>
+      <p className="text-ink-2 mt-5 max-w-[46ch] text-lg">
+        The boundary logged the crash and put this up instead of a blank page.
+      </p>
+      <pre className="bg-well text-on-well font-code mt-6 p-3 text-[11.5px]/[1.6] whitespace-pre-wrap">
+        {error.message}
+      </pre>
+      <div className="mt-8">
+        <button type="button" onClick={reset} className={button("solid")}>
+          Put it back
+        </button>
       </div>
-      <Actor who="crab" mood="clipboard" className="w-55 max-sm:w-40" />
     </div>
-  </Wrap>
+  </div>
 );
 
 /**

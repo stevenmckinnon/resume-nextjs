@@ -1,8 +1,9 @@
-import { ProductCard } from "@/components/crew/product-card";
+import { ProductCard } from "@/components/product-card";
 import { DATA } from "@/data/resume";
 import { cn } from "@/lib/utils";
 import type { Project } from "@/types/resume";
-import { HEADING, KICKER, LABEL, SECTION, Wrap } from "./kit";
+import { ProjectDrawing } from "./drawings";
+import { GUTTER, ROW_TITLE, SECTION, Title } from "./kit";
 
 const host = (url: string) =>
   url.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
@@ -31,70 +32,70 @@ export const Things = () => {
 
   return (
     <section id="things" aria-labelledby="things-heading" className={SECTION}>
-      <Wrap>
-        <h2 id="things-heading" className={HEADING}>
-          Things I made in my own time.
-        </h2>
-        <p className={KICKER}>
-          Three Mac apps on Homebrew, then an invoicing app and a media player
-          on the App Store.
-        </p>
-        <div className="mt-16 grid grid-cols-1 gap-8 min-[800px]:grid-cols-2 min-[800px]:gap-y-14">
-          {featured.map((project, index) => (
-            <ProductCard
-              key={project.name}
-              project={{
-                name: project.name,
-                description: project.standfirst ?? project.description,
-                website: project.website,
-                linkLabel: project.linkLabel ?? `Open ${host(project.website)}`,
-                image: project.image,
-                imageAlt: project.imageAlt,
-                scene: project.scene,
-                install: project.install,
-              }}
-              tag={tagFor(project)}
-              sitter={
-                project.scene === "snag"
-                  ? "snail"
-                  : project.scene === "bin-man"
-                    ? "crab"
-                    : undefined
-              }
-              lead={index === 0}
-              // The lead keeps room under it for the crab on the card below.
-              className={cn(
-                index === 0 && "min-[800px]:col-span-2 min-[800px]:mb-18",
-              )}
-            />
-          ))}
-        </div>
+      <Title
+        id="things-heading"
+        kicker="Three Mac apps on Homebrew, then an invoicing app and a media player on the App Store."
+      >
+        Things I made in my own time
+      </Title>
+      <div className="border-rule grid border-t @min-[640px]:grid-cols-2">
+        {featured.map((project, index) => (
+          <ProductCard
+            key={project.name}
+            project={{
+              name: project.name,
+              description: project.standfirst ?? project.description,
+              website: project.website,
+              linkLabel: project.linkLabel ?? host(project.website),
+              image: project.image,
+              imageAlt: project.imageAlt,
+              scene: project.scene,
+              install: project.install,
+            }}
+            tag={tagFor(project)}
+            lead={index === 0}
+            // Hairlines between the cards: one over each row, one down the
+            // middle of a pair.
+            className={cn(
+              "border-rule",
+              index === 0 ? "@min-[640px]:col-span-2" : "border-t",
+              index > 0 && index % 2 === 0 && "@min-[640px]:border-l",
+            )}
+          />
+        ))}
+      </div>
 
-        <h3 className={cn(LABEL, "mt-12 leading-tight sm:mt-14")}>
-          Also shipped
-        </h3>
-        <ul className="border-ink mt-3 border-b-3">
-          {others.map((project) => (
-            <li
-              key={project.name}
-              className="border-ink flex flex-wrap gap-x-8 gap-y-0.5 border-t-3 py-3"
+      <h3 className="sr-only">Also shipped</h3>
+      <ul>
+        {others.map((project) => (
+          <li
+            key={project.name}
+            className={cn(
+              GUTTER,
+              "border-rule hover:bg-paper-2 relative grid grid-cols-[52px_minmax(0,1fr)] items-center gap-x-5 gap-y-1 border-t py-5 @min-[700px]:grid-cols-[104px_minmax(0,1fr)_minmax(0,1.6fr)]",
+            )}
+          >
+            <ProjectDrawing name={project.name} />
+            {/* The link covers the row, so all of it can be pressed. */}
+            <a
+              href={project.website}
+              {...(project.website.startsWith("/")
+                ? {}
+                : { target: "_blank", rel: "noopener noreferrer" })}
+              data-measure="font-display"
+              className={cn(
+                ROW_TITLE,
+                "w-fit underline decoration-1 underline-offset-4 after:absolute after:inset-0",
+              )}
             >
-              <a
-                href={project.website}
-                {...(project.website.startsWith("/")
-                  ? {}
-                  : { target: "_blank", rel: "noopener noreferrer" })}
-                className="font-display flex-[0_0_210px] text-lg/tight font-bold underline decoration-2 underline-offset-[3px] sm:text-xl/tight"
-              >
-                {project.name}
-              </a>
-              <span className="text-ink-2 min-w-0 flex-[1_1_320px] text-sm/normal sm:text-base">
-                {project.standfirst ?? project.description}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </Wrap>
+              {project.name}
+            </a>
+            <span className="text-ink-2 col-start-2 @min-[700px]:col-start-3">
+              {project.standfirst ?? project.description}
+            </span>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 };

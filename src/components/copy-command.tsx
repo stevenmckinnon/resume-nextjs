@@ -46,8 +46,7 @@ export function CopyCommand({ command }: { command: string }) {
   };
 
   return (
-    // The two pixel margin is the room its drawn border needs.
-    <div className="bg-well shadow-px-2 m-[2px] flex items-stretch">
+    <div className="bg-well flex items-stretch">
       <code
         ref={code}
         className="font-code text-on-well min-w-0 flex-1 p-3 text-[11.5px]/[1.6] wrap-anywhere"
@@ -59,7 +58,7 @@ export function CopyCommand({ command }: { command: string }) {
         data-needs-js
         onClick={copy}
         aria-label={label === "Copy" ? `Copy the command: ${command}` : label}
-        className="bg-hivis font-pixel text-on-hivis hover:bg-hivis-dim min-w-16 flex-none cursor-pointer px-3 text-[13px]/none"
+        className="border-on-well/25 text-on-well hover:bg-on-well hover:text-well focus-visible:outline-on-well min-h-11 min-w-18 flex-none cursor-pointer border-l px-3 text-[15px]/none focus-visible:-outline-offset-4"
       >
         {label}
       </button>

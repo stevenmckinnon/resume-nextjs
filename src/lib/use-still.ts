@@ -1,7 +1,9 @@
 import { useSyncExternalStore } from "react";
-import { isStill } from "./clock";
 
 const QUERY = "(prefers-reduced-motion: reduce)";
+
+const isStill = () =>
+  typeof window.matchMedia === "function" && window.matchMedia(QUERY).matches;
 
 const subscribe = (changed: () => void) => {
   if (typeof window.matchMedia !== "function") return () => {};

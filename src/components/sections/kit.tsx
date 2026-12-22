@@ -1,52 +1,56 @@
 import { cn } from "@/lib/utils";
 import type { WorkExperience } from "@/types/resume";
 
-/** The page's column: one width for every section. */
-export const Wrap = ({
+// The page is one ruled sheet: every section and row runs the full width of
+// the column with a hairline over it, and the text in it starts on the same
+// gutter. Sizes follow the column (`cqw`, `@` variants), not the window,
+// because the aside takes a share of the window.
+
+/** The space either side of the text in a section or a row. */
+export const GUTTER = "px-5 @min-[640px]:px-[5cqw]";
+export const SECTION = "border-rule border-t";
+export const HEADING =
+  "font-display w-fit text-[clamp(38px,5.8cqw,62px)]/none text-balance";
+export const KICKER = "text-ink-2 mt-3 max-w-[58ch]";
+export const LINK =
+  "underline decoration-1 underline-offset-4 hover:decoration-2";
+/** A small label, a date, or what a thing is. */
+export const LABEL = "text-ink-2 text-[15px]/normal";
+
+/** A row: when or what, its name, and the words for it. */
+export const ROW = cn(
+  GUTTER,
+  "border-rule grid gap-x-7 gap-y-1.5 border-t py-6 @min-[700px]:grid-cols-[132px_minmax(0,1fr)_minmax(0,1.2fr)]",
+);
+export const ROW_TITLE = "font-display text-[28px]/[1.08] text-balance";
+
+/** The button, and a link that looks like one. `solid` is the main one. */
+export const button = (tone: "solid" | "line" = "line", className?: string) =>
+  cn(
+    "inline-flex min-h-11 cursor-pointer items-center justify-center border border-ink px-5 py-2 font-medium no-underline disabled:cursor-default disabled:opacity-60",
+    tone === "solid"
+      ? "bg-ink text-paper hover:bg-ink-2"
+      : "text-ink hover:bg-paper-2",
+    className,
+  );
+
+/** A section's title row, on the gutter. */
+export const Title = ({
+  id,
   children,
-  className,
+  kicker,
 }: {
+  id: string;
   children: React.ReactNode;
-  className?: string;
+  kicker?: React.ReactNode;
 }) => (
-  <div className={cn("mx-auto w-full max-w-[1160px] px-6", className)}>
-    {children}
+  <div className={cn(GUTTER, "pt-13 pb-7")}>
+    <h2 id={id} data-measure="font-display" className={HEADING}>
+      {children}
+    </h2>
+    {kicker && <p className={KICKER}>{kicker}</p>}
   </div>
 );
-
-export const HEADING =
-  "font-display text-[clamp(36px,5vw,64px)]/[0.98] font-extrabold tracking-[-0.02em] text-balance";
-export const KICKER = "text-ink-2 mt-3.5 max-w-[58ch]";
-export const SECTION = "scroll-mt-6 pt-24";
-
-/**
- * The room a raised card needs: its drawn border is three pixels outside its
- * box, so with this its border sits on the page's column, both sides. The
- * drop, six more to the right and below, is a shadow and hangs past the
- * column's edge as a shadow does; the margin below keeps it off what follows.
- */
-export const LIFTED = "mt-[3px] mr-[3px] mb-[9px] ml-[3px]";
-
-/**
- * A small label or a date: read as data, so in the code face. The pixel face
- * is kept for buttons, the wordmark and what the characters say.
- */
-export const LABEL =
-  "font-code text-xs font-medium tracking-[0.06em] uppercase";
-
-export const ROW = "border-ink flex flex-wrap gap-x-8 gap-y-1 border-t-3 py-5";
-/**
- * The label's column. Its text starts where the second of Day job's three
- * columns does: a third of the way across and 8px, after a 24px gap, while
- * they are equal (from 640px), and 92/277 of the way, the yard's proportions,
- * from 879px. The 32px taken off each is the row's gap.
- */
-export const ROW_LABEL = cn(
-  LABEL,
-  "basis-full pt-1.5 leading-[1.6] min-[640px]:basis-[calc(33.333%-24px)] min-[879px]:basis-[calc(33.213%-32px)]",
-);
-export const ROW_TITLE =
-  "font-display text-2xl/tight font-bold tracking-[-0.01em]";
 
 /** "February 2024" as "Feb 2024". */
 export const shortMonth = (value: string) =>
@@ -56,9 +60,11 @@ const bullets = (description: WorkExperience["description"]) =>
   Array.isArray(description) ? description : description ? [description] : [];
 
 const RoleLines = ({ lines }: { lines: string[] }) => (
-  <ul className="text-ink-2 marker:text-ink mt-3 list-[square] space-y-1.5 pl-5">
+  <ul className="mt-3.5">
     {lines.map((line) => (
-      <li key={line}>{line}</li>
+      <li key={line} className="border-rule border-t py-2.5">
+        {line}
+      </li>
     ))}
   </ul>
 );
@@ -77,25 +83,28 @@ export const Role = ({
   const [first, ...rest] = bullets(role.description);
   return (
     <Tag className={ROW}>
-      <p className={ROW_LABEL}>
-        {shortMonth(role.start)} to {role.end ? shortMonth(role.end) : "now"}
+      <p className={cn(LABEL, "pt-1.5")}>
+        {/* Two pieces that do not break, so a month keeps its year. */}
+        <span className="whitespace-nowrap">{shortMonth(role.start)}</span>{" "}
+        <span className="whitespace-nowrap">
+          to {role.end ? shortMonth(role.end) : "now"}
+        </span>
       </p>
-      <div className="min-w-0 flex-[1_1_320px]">
-        <h3 className={ROW_TITLE}>
-          {role.title}, {role.company}
-        </h3>
-        <p className="text-ink-2 mt-3">{first}</p>
+      <h3>
+        <span data-measure="font-display" className={cn(ROW_TITLE, "block")}>
+          {role.title}
+          <span className="sr-only">, </span>
+        </span>
+        <span className={cn(LABEL, "mt-1 block")}>{role.company}</span>
+      </h3>
+      <div className="min-w-0">
+        <p className={cn(!open && "text-ink-2")}>{first}</p>
         {rest.length > 0 &&
           (open ? (
             <RoleLines lines={rest} />
           ) : (
-            <details className="mt-2">
-              <summary
-                className={cn(
-                  LABEL,
-                  "w-fit cursor-pointer py-1.5 leading-none underline underline-offset-[3px]",
-                )}
-              >
+            <details className="mt-1">
+              <summary className="w-fit cursor-pointer py-2 text-[15px] underline underline-offset-4">
                 The rest
                 <span className="sr-only">
                   {" "}

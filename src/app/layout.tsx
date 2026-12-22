@@ -1,10 +1,8 @@
-import { SceneKeeper } from "@/components/crew/scene-keeper";
 import { PrintCv } from "@/components/print-cv";
 import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
+import { SiteAside } from "@/components/site-aside";
 import { WebMCP } from "@/components/webmcp";
 import { DATA } from "@/data/resume";
-import { SCENE_PAPER, SCENE_SCRIPT } from "@/lib/scene-script";
 import { cn } from "@/lib/utils";
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
@@ -14,10 +12,10 @@ import "./globals.css";
 
 // Self-hosted rather than through next/font/google, whose Turbopack loader
 // intermittently failed both `next dev` and `next build` here with "queries have
-// exactly one entry". All four are cut to the latin subset and are under the SIL
-// Open Font License; each licence sits beside its file. They are the faces the
-// two apps' own sites use: Bin Man's pixel face and body face, Snag's display
-// face and code face.
+// exactly one entry". All are cut to the latin subset and are under the SIL Open
+// Font License; each licence sits beside its file. Instrument Serif sets the
+// headings and Instrument Sans the rest. Martian Mono is for commands, and it
+// and Bricolage Grotesque are what Snag's demo is set in, so neither preloads.
 //
 // These deliberately do NOT claim the --font-sans / --font-mono names. Those are
 // Tailwind theme tokens, and a token defined as `var(--font-sans)` that resolves
@@ -25,27 +23,27 @@ import "./globals.css";
 // is dropped and the typeface silently never applies. Keep the loader variables
 // and the theme tokens on separate names, and map one to the other in
 // globals.css.
-const fontBody = localFont({
-  src: "./fonts/AtkinsonHyperlegibleNext-latin.woff2",
-  weight: "200 800",
-  variable: "--font-atkinson",
+const fontSans = localFont({
+  src: "./fonts/InstrumentSans-latin.woff2",
+  weight: "400 700",
+  variable: "--font-instrument-sans",
   display: "swap",
 });
 
-// Carries its optical size axis, so the headline is drawn in the display cut
-// and a line in a card in the text cut, from one file.
-const fontDisplay = localFont({
+const fontSerif = localFont({
+  src: "./fonts/InstrumentSerif-latin.woff2",
+  weight: "400",
+  variable: "--font-instrument-serif",
+  display: "swap",
+  adjustFontFallback: "Times New Roman",
+});
+
+const fontSnag = localFont({
   src: "./fonts/BricolageGrotesque-latin.woff2",
   weight: "200 800",
   variable: "--font-bricolage",
   display: "swap",
-});
-
-const fontPixel = localFont({
-  src: "./fonts/Silkscreen-latin.woff2",
-  weight: "400",
-  variable: "--font-silkscreen",
-  display: "swap",
+  preload: false,
 });
 
 const fontCode = localFont({
@@ -53,13 +51,15 @@ const fontCode = localFont({
   weight: "100 800",
   variable: "--font-martian",
   display: "swap",
+  // The generated fallback is Arial. Until this loads, the machine's own
+  // monospace (named in globals.css) is closer.
+  adjustFontFallback: false,
   preload: false,
 });
 
-// The page's paper, whatever the system is set to: day paper as sent, and
-// SceneKeeper changes it to the night's when the page shows the evenings.
+// The hex of --paper.
 export const viewport: Viewport = {
-  themeColor: SCENE_PAPER.day,
+  themeColor: "#e8e9e7",
 };
 
 export const metadata: Metadata = {
@@ -141,25 +141,17 @@ export default function RootLayout({
 }>) {
   return (
     // The font variables live on <html> rather than <body> so the
-    // `html { @apply font-sans }` rule in globals.css can resolve them. The
-    // script in <head> may set data-scene before React hydrates, which is
-    // what suppressHydrationWarning is for: that attribute only.
+    // `html { @apply font-sans }` rule in globals.css can resolve them.
     <html
       lang="en-GB"
-      suppressHydrationWarning
       className={cn(
-        fontBody.variable,
-        fontDisplay.variable,
-        fontPixel.variable,
+        fontSans.variable,
+        fontSerif.variable,
+        fontSnag.variable,
         fontCode.variable,
       )}
     >
-      <head>
-        {/* A returning visitor who chose the evenings gets them on the first
-            paint, not after the page has loaded. */}
-        <script dangerouslySetInnerHTML={{ __html: SCENE_SCRIPT }} />
-      </head>
-      <body className="bg-background text-foreground selection:bg-hivis selection:text-on-hivis relative mx-auto min-h-dvh font-sans antialiased">
+      <body className="bg-background text-foreground selection:bg-ink selection:text-paper relative min-h-dvh font-sans antialiased">
         {/* Controls that do nothing without a script should not be offered
             without one. The content they sit over is all there regardless. */}
         <noscript>
@@ -171,17 +163,20 @@ export default function RootLayout({
         />
         <a
           href="#content"
-          className="focus:bg-hivis focus:text-on-hivis focus:shadow-px sr-only font-bold focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-100 focus:px-3 focus:py-2"
+          className="focus:bg-ink focus:text-paper sr-only font-semibold focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-100 focus:px-3 focus:py-2"
         >
           Skip to content
         </a>
 
-        <SceneKeeper />
-        <SiteHeader />
-        <main id="content" className="relative flex h-full flex-col">
-          {children}
-        </main>
-        <SiteFooter />
+        {/* The aside is a column of its own from `lg`, and stays put while the
+            page scrolls beside it. Under that it is the top of the page. */}
+        <div className="border-rule mx-auto max-w-[1440px] min-[1440px]:border-x lg:grid lg:grid-cols-[288px_minmax(0,1fr)]">
+          <SiteAside />
+          <div className="@container min-w-0">
+            <main id="content">{children}</main>
+            <SiteFooter />
+          </div>
+        </div>
         <PrintCv />
         <Analytics />
         <WebMCP />

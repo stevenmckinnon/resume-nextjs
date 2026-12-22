@@ -13,7 +13,7 @@ const year = (date: string) => date.split(" ").at(-1);
 /**
  * What the page turns into on paper. A dedicated document rather than a print
  * stylesheet fighting the screen layout: nothing in a poster-sized hero or a
- * pixel street belongs on A4, and restyling them away one by one is how print
+ * card that plays a demo belongs on A4, and restyling them away one by one is how print
  * styles rot.
  *
  * It looks like the CV Steve made by hand (the Paper block in globals.css),

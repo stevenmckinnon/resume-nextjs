@@ -8,11 +8,11 @@ describe("the 404 page", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: /went out with the bins/i,
+        name: /nothing here to measure/i,
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Back to the street" }),
+      screen.getByRole("link", { name: "Go to the home page" }),
     ).toHaveAttribute("href", "/");
   });
 });

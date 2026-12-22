@@ -334,12 +334,12 @@ I care most about the parts that are hard to retrofit later: accessibility, API 
       // and by agents over MCP, where "this" points at nothing.
       name: "stevemckinnon.co.uk",
       description:
-        "This portfolio. A pixel street with the snail from Snag and the crab from Bin Man on it, drawn by the same sprite code as their apps, and the site doubles as an MCP server. The source is public.",
+        "This portfolio. A button on it labels the page with its own type sizes and measurements, and the site doubles as an MCP server. The source is public.",
       website: "https://github.com/stevenmckinnon/resume-nextjs",
       linkLabel: "Source",
       platform: "Web",
       standfirst:
-        "This site: a pixel street drawn by the same sprite code as Snag and Bin Man. It doubles as an MCP server.",
+        "This site. It can show you its own measurements, and it doubles as an MCP server.",
     },
     {
       name: "CareerWealth",

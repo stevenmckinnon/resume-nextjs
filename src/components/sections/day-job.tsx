@@ -1,71 +1,61 @@
 import { DATA } from "@/data/resume";
 import { cn } from "@/lib/utils";
-import { Yard } from "@/components/crew/yard";
-import { HEADING, KICKER, LABEL, Role, SECTION, Wrap } from "./kit";
+import { PILLAR_DRAWINGS } from "./drawings";
+import { Role, SECTION, Title } from "./kit";
 
-/**
- * One of DATA.highlights, found by its figure, to go under the part of the
- * drawing it is about: the yard has the eight, the street the twenty, the
- * sheds the ten.
- */
-const figure = (value: string) => {
-  const found = DATA.highlights.find((each) => each.value === value);
-  if (!found) throw new Error(`The day job's drawing has no figure ${value}`);
-  return found;
-};
+const CELL = "border-rule px-5 py-6.5 @min-[640px]:px-[2.4cqw]";
 
-/** The work drawn with its figures, the three lines of work, and the role he is in now. */
+/** The three figures, the three lines of work, and the role he is in now. */
 export const DayJob = () => {
   const [current] = DATA.work;
 
   return (
     <section id="work" aria-labelledby="work-heading" className={SECTION}>
-      <Wrap>
-        <h2 id="work-heading" className={HEADING}>
-          What&apos;s left is true.
-        </h2>
-        <p className={KICKER}>
-          The day job is behind a firewall and there are no screenshots of it,
-          so I drew it.
-        </p>
-        <Yard
-          figures={{
-            yard: figure("8"),
-            street: figure("20+"),
-            sheds: figure("10+"),
-          }}
-        />
-        {/* Listed AI first in the data; here in the order the headline says them. */}
-        {/* One column on a phone, three from there. Once the yard above is
-            side by side (879px: its container at 831px, and the page's
-            margins) the three take its columns, so each sits under a figure.
-            Both breakpoints in pixels: Tailwind cannot put a rem one and a
-            pixel one in order, and the later must win. Side by side each
-            rule stops 8px short of the next column, as the shelves over them
-            do, and the text 40px short. */}
-        <div className="mt-14 grid gap-y-9 min-[640px]:grid-cols-3 min-[640px]:gap-x-6 min-[879px]:grid-cols-[92fr_104fr_81fr] min-[879px]:gap-x-0">
-          {[...DATA.pillars].reverse().map((pillar) => (
-            <div
-              key={pillar.id}
-              className="min-[879px]:not-last:pr-2 min-[879px]:not-last:[&>p]:pr-8"
+      <Title id="work-heading">The day job</Title>
+      <dl className="border-rule grid grid-cols-3 border-t">
+        {DATA.highlights.map(({ value, label }) => (
+          <div
+            key={label}
+            className={cn(
+              CELL,
+              "flex flex-col not-first:border-l max-sm:pr-2 max-sm:not-first:pl-3.5",
+            )}
+          >
+            <dt className="mt-2.5 text-sm/snug @min-[640px]:text-base/snug">
+              {label}
+            </dt>
+            <dd
+              data-measure="font-display"
+              className="font-display order-first w-fit text-[clamp(52px,9.5cqw,104px)]/[0.9]"
             >
-              <h3
-                className={cn(
-                  LABEL,
-                  "border-ink mb-3 border-b-3 pb-2.5 leading-tight",
-                )}
-              >
-                {pillar.name}
-              </h3>
-              <p>{pillar.atWork}</p>
-            </div>
-          ))}
-        </div>
-        {/* The role he is in now, in full. The earlier ones are further down. */}
-        <div className="border-ink mt-14 border-b-3 pb-9">
-          <Role role={current} open as="div" />
-        </div>
-      </Wrap>
+              {value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {/* Listed AI first in the data; here in the order the headline says them. */}
+      <div className="border-rule grid border-t @min-[640px]:grid-cols-3">
+        {[...DATA.pillars].reverse().map((pillar) => (
+          <div
+            key={pillar.id}
+            className={cn(
+              CELL,
+              "not-first:border-t @min-[640px]:not-first:border-t-0 @min-[640px]:not-first:border-l",
+            )}
+          >
+            {PILLAR_DRAWINGS[pillar.id]}
+            <h3
+              data-measure="font-display"
+              className="font-display mt-4.5 mb-2 w-fit text-[28px]/[1.1]"
+            >
+              {pillar.name}
+            </h3>
+            <p className="text-ink-2">{pillar.atWork}</p>
+          </div>
+        ))}
+      </div>
+      {/* The role he is in now, in full. The earlier ones are further down. */}
+      <Role role={current} open as="div" />
     </section>
   );
 };

@@ -1,6 +1,6 @@
 "use client";
 
-import { useStill } from "@/components/crew/use-still";
+import { useStill } from "@/lib/use-still";
 import { cn } from "@/lib/utils";
 import type { Project } from "@/types/resume";
 import dynamic from "next/dynamic";

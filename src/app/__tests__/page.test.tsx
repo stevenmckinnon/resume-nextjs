@@ -12,11 +12,11 @@ describe("the home page", () => {
         .getAllByRole("heading", { level: 2 })
         .map((heading) => heading.textContent),
     ).toEqual([
-      "What's left is true.",
-      "Things I made in my own time.",
-      "Before this.",
-      "Evenings and weekends.",
-      "How this page is made.",
+      "The day job",
+      "Things I made in my own time",
+      "Before this",
+      "Evenings and weekends",
+      "How this page is made",
     ]);
   });
 
@@ -32,6 +32,18 @@ describe("the home page", () => {
       "Caley",
       "Marquee TV",
     ]);
+  });
+
+  it("keeps a live demo for each of the three Mac apps, with its poster under it", () => {
+    render(<Page />);
+    for (const project of DATA.projects.filter((each) => each.scene)) {
+      expect(
+        screen.getByRole("button", {
+          name: `Play it again: the ${project.name} demo`,
+        }),
+      ).toBeInTheDocument();
+      expect(screen.getByAltText(project.imageAlt!)).toBeInTheDocument();
+    }
   });
 
   it("offers the install command for the apps that have one", () => {
@@ -69,7 +81,10 @@ describe("the home page", () => {
       expect(
         screen.getAllByRole("heading", {
           level: 3,
-          name: `${role.title}, ${role.company}`,
+          // The two are on lines of their own, with a comma between for
+          // anyone hearing them.
+          name: (name) =>
+            name.replace(/,\s*/, ", ") === `${role.title}, ${role.company}`,
         }).length,
       ).toBeGreaterThan(0);
     }

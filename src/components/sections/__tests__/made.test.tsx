@@ -8,12 +8,12 @@ describe("How this page is made", () => {
     const { container } = render(<Made />);
     expect(container.querySelector("#made")).not.toBeNull();
     expect(
-      screen.getByRole("heading", { name: "How this page is made." }),
+      screen.getByRole("heading", { name: "How this page is made" }),
     ).toBeInTheDocument();
     const labels = Array.from(container.querySelectorAll("dt")).map(
       (dt) => dt.textContent,
     );
-    expect(labels).toEqual(["Sprites", "Layout", "MCP", "Source"]);
+    expect(labels).toEqual(["Measurements", "Demos", "MCP", "Source"]);
   });
 
   it("gives the MCP address to copy and links the source", () => {
@@ -32,22 +32,15 @@ describe("How this page is made", () => {
     expect(link).toHaveAttribute("href", SOURCE);
     expect(SOURCE).toBe("https://github.com/stevenmckinnon/resume-nextjs");
   });
-
-  it("says what the layout test really does", () => {
-    render(<Made />);
-    expect(
-      screen.getByText(/270 widths, every 7px from 320px/),
-    ).toBeInTheDocument();
-  });
 });
 
-describe("the footer's sign-off", () => {
+describe("the footer's build date", () => {
   it("is stamped with the day the site was built, in en-GB", () => {
     const { container } = render(<SiteFooter />);
     const time = container.querySelector("time");
     expect(time).not.toBeNull();
     const stamp = time!.closest("p")!;
-    expect(within(stamp).getByText(/^Signed off/)).toBeInTheDocument();
+    expect(within(stamp).getByText(/^Last built/)).toBeInTheDocument();
     expect(time!.textContent).toMatch(/^\d{1,2} [A-Z][a-z]{2,3} \d{4}$/);
     expect(time!.getAttribute("dateTime")).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });

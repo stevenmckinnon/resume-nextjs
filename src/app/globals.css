@@ -3,8 +3,7 @@
 
 /* Nothing ever sets `.dark`. The variant is pinned to the class so the kit
    components' `dark:` styles stay off, instead of following the system
-   setting. The page's night is not `dark:`: it is the same tokens with other
-   values, under `data-scene="evenings"` on <html> (see the Scenes block). */
+   setting. The page is light only. */
 @custom-variant dark (&:is(.dark *));
 
 /* The two variants the kit's Separator uses. They came from the `shadcn`
@@ -15,12 +14,9 @@
 @custom-variant data-horizontal (&:where([data-orientation="horizontal"]));
 @custom-variant data-vertical (&:where([data-orientation="vertical"]));
 
-/* For the few things that are laid out differently at night, not just
-   coloured differently: the Evenings section, mostly. */
-@custom-variant evening (&:where([data-scene="evenings"], [data-scene="evenings"] *));
-
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 1.5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -35,10 +31,6 @@ html {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-}
-
-@theme {
-  --animate-thump: thump 220ms steps(3);
 }
 
 @utility container {
@@ -78,9 +70,9 @@ html {
   html {
     @apply font-sans;
   }
-  /* One focus mark everywhere, thick enough to find on a pixel-drawn page. */
+  /* One focus mark everywhere. */
   :focus-visible {
-    outline: 3px solid var(--ring);
+    outline: 2px solid var(--ring);
     outline-offset: 3px;
   }
 }
@@ -91,15 +83,14 @@ html {
 */
 @theme inline {
   /* Mapped from the next/font loader variables set on <html> in layout.tsx.
-     Body in Atkinson Hyperlegible Next, headings in Bricolage Grotesque, labels
-     and buttons in Silkscreen, anything read as data in Martian Mono. */
+     Headings in Instrument Serif, everything else in Instrument Sans, and
+     commands in Martian Mono. */
   --font-sans:
-    var(--font-atkinson), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    var(--font-instrument-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
     sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
     "Noto Color Emoji";
   --font-display:
-    var(--font-bricolage), ui-rounded, system-ui, sans-serif;
-  --font-pixel: var(--font-silkscreen), ui-monospace, Menlo, monospace;
+    var(--font-instrument-serif), Georgia, "Times New Roman", serif;
   /* For anything the reader parses as data: commands, endpoints, log
      timestamps and code need columns that line up. */
   --font-code:
@@ -109,9 +100,9 @@ html {
     var(--font-martian), ui-monospace, SFMono-Regular, "SF Mono", Menlo,
     Consolas, monospace;
   --font-serif:
-    var(--font-atkinson), ui-sans-serif, system-ui, sans-serif,
+    var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-  /* Square: the page is cut from hard pixel edges. Kept as a token rather than
+  /* Square: the page is ruled, not rounded. Kept as a token rather than
      deleted so the rounded-* scale still resolves (below zero clamps to 0).
      Must match the :root --radius below, since this value bakes the rounded-*
      scale at build time. */
@@ -159,31 +150,15 @@ html {
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
-  /* The crew's own colours, shared with the two apps' sites. */
+  /* The page's own colours. */
   --color-paper: var(--paper);
   --color-paper-2: var(--paper-2);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-rule: var(--rule);
-  --color-hivis: var(--hivis);
-  --color-hivis-dim: var(--hivis-dim);
-  --color-council: var(--council);
-  --color-terra: var(--terra);
-  --color-night: var(--night);
-  --color-stamp: var(--stamp);
-  --color-edge: var(--edge);
+  --color-measure: var(--measure);
   --color-well: var(--well);
   --color-on-well: var(--on-well);
-  --color-on-hivis: var(--on-hivis);
-  /* Borders are drawn as hard shadows three pixels thick, and a raised thing
-     sits on two more steps of the same, as on Bin Man's site. Nothing blurs.
-     By day the edge and the drop are both ink; at night the edge is light and
-     the drop is darker than the page, so a card still stands up off it. */
-  --shadow-px: 0 0 0 3px var(--edge);
-  --shadow-px-2: 0 0 0 2px var(--edge);
-  --shadow-lift:
-    0 0 0 3px var(--edge), 3px 3px 0 3px var(--drop), 6px 6px 0 3px var(--drop);
-  --shadow-lift-2: 0 0 0 2px var(--edge), 3px 3px 0 2px var(--drop);
   /* Additive throughout. This scale used to switch to multipliers at 2xl
      (*1.8, *2.2, *2.6), so the large sizes ballooned away from the base and
      every big surface read as over-rounded. Even 4px steps keep the whole
@@ -192,7 +167,7 @@ html {
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --font-heading: var(--font-bricolage), ui-rounded, system-ui, sans-serif;
+  --font-heading: var(--font-instrument-serif), Georgia, "Times New Roman", serif;
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
@@ -203,65 +178,50 @@ html {
 */
 
 :root {
-  /* One visual world, shared with the two apps: speech-bubble paper and ink,
-     hi-vis yellow, council green, terracotta and a night-sky navy. This is the
-     day; the evenings are in the Scenes block below. Text colours are measured against the paper: ink is 14.4:1, ink-2
-     7.9:1, the stamp green 5:1 and terracotta 5.4:1. Hi-vis is only ever a fill
-     under ink (12.2:1), never a text colour. */
-  --paper: #fff8e7;
-  --paper-2: #f6ead0;
-  --ink: #24252b;
-  --ink-2: #4b4d56;
-  --rule: #e4d6b6;
-  --hivis: #cded33;
-  --hivis-dim: #b9d61f;
-  --council: #2f7d5b;
-  --terra: #b4432a;
-  --night: #111942;
-  --stamp: #1e7a47;
-  /* A pixel border, and the stepped drop under a raised thing. */
-  --edge: var(--ink);
-  --drop: var(--ink);
-  /* A surface that is dark in both scenes: the command strips, the footer,
-     the posters' backing. `on-well` is the text on it. */
-  --well: #24252b;
-  --on-well: #fff8e7;
-  /* The text on hi-vis, which is the one thing to press in both scenes. */
-  --on-hivis: #24252b;
+  /* A cool grey sheet, ink and hairlines, and one red that is only ever used
+     for measuring: dimension lines, their labels and the button that shows
+     them. Measured against the paper, ink is 14.3:1, ink-2 6.3:1 and the red
+     4.9:1. White on the red is 5.9:1. */
+  --paper: #e8e9e7;
+  --paper-2: #f2f3f1;
+  --ink: #191a1a;
+  --ink-2: #525554;
+  --rule: #bfc2bf;
+  --measure: #c4200f;
+  /* The dark strip a command sits in, and the text on it. */
+  --well: #191a1a;
+  --on-well: #f2f3f1;
 
   color-scheme: light;
 
   /* The component kit's names, mapped onto the same few colours. */
   --background: var(--paper);
   --foreground: var(--ink);
-  --card: #fffdf7;
+  --card: var(--paper-2);
   --card-foreground: var(--ink);
-  --popover: #fffdf7;
+  --popover: var(--paper-2);
   --popover-foreground: var(--ink);
-  /* `--primary` is a fill, hi-vis under ink. `--primary-accent` is the colour
-     for an accent used AS TEXT on paper, which hi-vis can never be. */
-  --primary: var(--hivis);
-  --primary-foreground: var(--ink);
-  --primary-accent: var(--stamp);
-  --success: var(--stamp);
+  --primary: var(--ink);
+  --primary-foreground: var(--paper);
+  --primary-accent: var(--ink);
+  --success: #1e6b41;
   --secondary: var(--paper-2);
   --secondary-foreground: var(--ink);
   --muted: var(--paper-2);
   --muted-foreground: var(--ink-2);
   --accent: var(--paper-2);
   --accent-foreground: var(--ink);
-  --destructive: var(--terra);
+  --destructive: var(--measure);
   --destructive-foreground: #ffffff;
   --border: var(--rule);
-  /* A field's edge has to be findable: 7.9:1 on paper. */
+  /* A field's edge has to be findable. */
   --input: var(--ink-2);
-  /* 5.9:1 on paper. On the ink footer the focus outline is hi-vis instead. */
-  --ring: #1d5fbf;
+  --ring: var(--ink);
   --radius: 0rem;
   --letter-spacing: normal;
   --spacing: 0.25rem;
   /* The kit's soft shadows, for the few kit components still in use. The
-     page's own surfaces use the hard pixel shadows in the theme block. */
+     page's own surfaces have none. */
   --shadow-2xs: 0 1px 1px rgb(36 37 43 / 0.04);
   --shadow-xs: 0 1px 2px rgb(36 37 43 / 0.05);
   --shadow-sm: 0 1px 2px rgb(36 37 43 / 0.05), 0 2px 4px rgb(36 37 43 / 0.04);
@@ -273,166 +233,6 @@ html {
     0 16px 32px rgb(36 37 43 / 0.08), 0 40px 80px rgb(36 37 43 / 0.14);
   --tracking-normal: normal;
 }
-
-/* ---- Scenes ---- */
-
-/* The evenings: the same names, at night. The page is the street's night sky,
-   cards a step lighter, ink a warm off-white, hi-vis unchanged. Measured, ink
-   is 14.6:1 on the paper and 12.9:1 on a card, ink-2 9.7:1 and 8.6:1, the
-   stamp green 8.7:1 on a card. The focus ring is hi-vis, 12.7:1 against the
-   paper. Council green and terracotta stay as they are: they are only ever
-   fills under on-well text. */
-:root[data-scene="evenings"] {
-  --paper: #111942;
-  --paper-2: #212b5e;
-  --ink: #f6eedb;
-  --ink-2: #cbc4b3;
-  --rule: #36427c;
-  --stamp: #7ad9a1;
-  --edge: #e9dfc6;
-  --drop: #060a24;
-  --well: #070b26;
-  --on-well: #f6eedb;
-
-  color-scheme: dark;
-
-  --card: #1a2353;
-  --popover: #1a2353;
-  --ring: var(--hivis);
-}
-
-/* The change after the page has loaded, when Glasgow's clock says evenings,
-   or the switch is pressed: a short fade, not a snap. SceneKeeper sets
-   data-scene-fade for as long as it takes. */
-@media (prefers-reduced-motion: no-preference) {
-  :root[data-scene-fade],
-  :root[data-scene-fade] *,
-  :root[data-scene-fade] *::before,
-  :root[data-scene-fade] *::after {
-    transition:
-      background-color 300ms ease,
-      color 300ms ease,
-      border-color 300ms ease,
-      box-shadow 300ms ease,
-      outline-color 300ms ease;
-  }
-}
-
-/* ---- The crew ---- */
-
-/* Sprites are drawn one canvas pixel to a cell and scaled up by the browser. */
-canvas[data-pixel] {
-  image-rendering: pixelated;
-}
-
-/* The street before its script has drawn it: the right height for its width,
-   so nothing moves when it is, and the pavement and road already down. The
-   cell sizes and widths are layoutStreet's, and the colours are drawStreet's. */
-canvas[data-street] {
-  --cell: 3px;
-  height: calc(62 * var(--cell));
-  background: linear-gradient(
-    to top,
-    #4b4d56 0 calc(7 * var(--cell)),
-    #24252b 0 calc(8 * var(--cell)),
-    #e4d6b6 0 calc(12 * var(--cell)),
-    transparent 0
-  );
-}
-
-@container (min-width: 700px) {
-  canvas[data-street] {
-    --cell: 4px;
-  }
-}
-
-@container (min-width: 1100px) {
-  canvas[data-street] {
-    --cell: 5px;
-  }
-}
-
-@container (min-width: 1300px) {
-  canvas[data-street] {
-    --cell: 6px;
-  }
-}
-
-/* Room over the canvas for a speech bubble. Where the cells are big there is
-   sky enough above everyone's heads for it, and the street can sit close
-   under the headline. At night the sky starts under the headroom, so a bubble
-   up there is on paper. */
-[data-street-frame] {
-  container: street-frame / inline-size;
-}
-
-[data-street-root] {
-  --headroom: 90px;
-  padding-top: var(--headroom);
-}
-
-[data-street-root][data-night] {
-  background: linear-gradient(
-    var(--paper) 0 var(--headroom),
-    var(--night) 0
-  );
-}
-
-@container street-frame (min-width: 640px) {
-  [data-street-root] {
-    --headroom: 118px;
-  }
-}
-
-@container street-frame (min-width: 1300px) {
-  [data-street-root] {
-    --headroom: 24px;
-  }
-}
-
-/* On a phone the first draft is much taller than the headline it becomes.
-   The sheet holds no more than the headline's height plus what the draft
-   needs beyond the street's headroom (90px, less the 12px gap), so the draft's
-   tail runs into that headroom while it plays, when the street's bubble is
-   hidden, and the finished headline sits close over the street. */
-@media (width < 640px) {
-  [data-draft-sizer],
-  [data-hero-sheet] > h1[data-drafting] {
-    margin-bottom: -78px;
-  }
-}
-
-/* The hero's headline, before the script that edits it has started. With a
-   script coming and motion allowed, the first thing seen should be the first
-   draft, not the finished headline about to be swapped for it, so the
-   headline waits, in its reserved space, for the script to say which. If the
-   script never arrives it shows anyway. */
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  [data-hero-sheet]:not([data-live]) > h1 {
-    opacity: 0;
-    animation: hero-late 0s 2.5s forwards;
-  }
-}
-
-@keyframes hero-late {
-  to {
-    opacity: 1;
-  }
-}
-
-/* The stamp lands. Stepped, like everything else that moves here. */
-@keyframes thump {
-  from {
-    transform: rotate(-7deg) scale(1.8);
-  }
-  to {
-    transform: rotate(-7deg) scale(1);
-  }
-}
-
-/*
-  ---break---
-*/
 
 /* ---- Entrances ---- */
 

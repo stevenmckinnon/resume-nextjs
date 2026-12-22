@@ -1,87 +1,63 @@
-import { Fluff, type DraftPiece } from "@/components/crew/fluff";
-import { pixelButton } from "@/components/crew/pixel-button";
+import { WidthLine } from "@/components/measurements";
 import { DATA } from "@/data/resume";
-import { calculateYearsOfExperience } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import Image from "next/image";
+import { GUTTER } from "./kit";
 
-const WORDS = [
-  "no",
-  "one",
-  "two",
-  "three",
-  "four",
-  "five",
-  "six",
-  "seven",
-  "eight",
-  "nine",
-  "ten",
-  "eleven",
-  "twelve",
-  "thirteen",
-  "fourteen",
-  "fifteen",
-  "sixteen",
-  "seventeen",
-  "eighteen",
-  "nineteen",
-  "twenty",
-];
-const inWords = (count: number) => WORDS[count] ?? String(count);
+/** The tick marks across the top of the sheet: one every 8px, a long one every 80. */
+const Ruler = () => (
+  <div
+    aria-hidden="true"
+    className="border-rule h-6.5 border-b bg-[repeating-linear-gradient(90deg,var(--ink)_0_1px,transparent_1px_80px),repeating-linear-gradient(90deg,var(--rule)_0_1px,transparent_1px_8px)] bg-size-[100%_11px,100%_6px] bg-position-[0_100%] bg-no-repeat"
+  />
+);
 
-// Counted when the module loads, as the summary in resume.tsx is: a date read
-// during render would make the page impossible to prerender.
-const YEARS = calculateYearsOfExperience("2014-06-30");
-
-/**
- * The headline's first draft, the way CV sentences get written. The words
- * that are not fluff are the headline, word for word; each lump of fluff can
- * go, in order, and leave a sentence standing.
- */
-export const HERO_DRAFT: DraftPiece[] = [
-  { text: "As a passionate, results-driven thought leader, ", fluff: true },
-  { text: "I " },
-  { text: "leverage synergies to ", fluff: true },
-  { text: "build what other teams build with" },
-  { text: ", wearing many hats", fluff: true },
-  { text: " in a fast-paced environment", fluff: true },
-  { text: `, with ${inWords(YEARS)} years of proven impact`, fluff: true },
-  { text: "." },
-];
-
-/** The headline, who he is in a sentence, and the street. */
+/** The headline, what he does and cares about, and his portrait. */
 export const Hero = () => {
-  const [current] = DATA.work;
-  const find = (name: string) =>
-    DATA.projects.find((project) => project.name === name);
+  const closing = DATA.summary.split("\n\n").at(-1);
 
   return (
-    // First whatever the scene: at night the Evenings section is ordered up
-    // to just under it (see evenings.tsx).
-    <section aria-labelledby="hero-heading" className="order-first pt-12">
-      <Fluff
-        draft={HERO_DRAFT}
-        snag={{ label: "Snag", href: find("Snag")?.website ?? "#things" }}
-        binMan={{
-          label: "Bin Man",
-          href: find("Bin Man")?.website ?? "#things",
-        }}
-      >
-        <p className="text-xl/[1.45]">
-          I&apos;m Steve, a {current.title} at {current.company}. Component
-          libraries, developer tooling and AI tools. The snail and the crab are
-          mine too.
-        </p>
-        {/* The two grow to fill their row, so stacked, where the column is
-            too narrow for both, they are the same width. */}
-        <div className="mt-5.5 flex max-w-[440px] flex-wrap gap-3.5">
-          <a href="#hello" className={pixelButton("hi", "flex-auto")}>
-            Say hello
-          </a>
-          <a href="#things" className={pixelButton("plain", "flex-auto")}>
-            See what I made
-          </a>
+    <section aria-labelledby="hero-heading">
+      <Ruler />
+      <div className="grid @min-[640px]:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+        <div
+          className={cn(
+            GUTTER,
+            "flex flex-col justify-between gap-10 pt-17 pb-9 @min-[640px]:min-h-[min(74dvh,720px)] @min-[640px]:pt-20 @min-[640px]:pb-11",
+          )}
+        >
+          <div className="relative">
+            <WidthLine className="-top-7.5" />
+            <h1
+              id="hero-heading"
+              data-measure="font-display"
+              className="font-display text-[clamp(50px,15cqw,88px)]/[0.92] tracking-[-0.02em] text-balance @min-[640px]:text-[clamp(72px,11.6cqw,132px)]"
+            >
+              I build what other teams build with.
+            </h1>
+          </div>
+          <div className="max-w-[46ch] space-y-3 text-lg/normal">
+            <p data-measure="font-sans">
+              Component libraries, developer tooling and AI tools.
+            </p>
+            <p className="text-ink-2">{closing}</p>
+          </div>
         </div>
-      </Fluff>
+        <div
+          data-measure="box"
+          className="border-rule relative aspect-square overflow-hidden @min-[640px]:aspect-auto @min-[640px]:border-l"
+        >
+          <Image
+            src="/me.jpg"
+            alt="Steve McKinnon, in a black T-shirt in front of a wall of leaves."
+            fill
+            loading="eager"
+            fetchPriority="high"
+            sizes="(min-width: 1440px) 452px, (min-width: 1024px) 31vw, (min-width: 640px) 40vw, 100vw"
+            className="object-cover object-[50%_30%]"
+          />
+        </div>
+      </div>
     </section>
   );
 };

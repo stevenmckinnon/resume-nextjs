@@ -1,7 +1,7 @@
-import { CopyCommand } from "@/components/crew/copy-command";
+import { CopyCommand } from "@/components/copy-command";
 import { cn } from "@/lib/utils";
 import { DATA } from "@/data/resume";
-import { LABEL, LIFTED, Wrap } from "./kit";
+import { GUTTER, LINK, SECTION, Title } from "./kit";
 
 /** Where the source is: the link the site's own project entry gives. */
 export const SOURCE =
@@ -10,29 +10,25 @@ export const SOURCE =
 
 export const MCP_ADDRESS = `${DATA.url}/mcp`;
 
-const CODE = "font-code text-[0.85em] bg-paper-2 px-1 py-px";
-const LINK = "underline decoration-2 underline-offset-[3px]";
-
 /**
  * How the page is made, for the developers who scroll this far. Every line is
- * checked against the repository: the sprites in `scenes/`, the layout test in
- * `crew/__tests__/street-art.test.ts`, the server in `app/mcp/route.ts`.
+ * checked against the repository: the button in `components/measurements.tsx`,
+ * the demos in `components/scenes/`, the server in `app/mcp/route.ts`.
  */
 export const Made = () => {
   const rows: [string, React.ReactNode][] = [
     [
-      "Sprites",
+      "Measurements",
       <>
-        The snail and the crab are drawn by their apps&apos; own sprite code:
-        the same grids, colours and frame maths.
+        Press Show the measurements and every size you see is read from your
+        browser there and then. None of them is written down anywhere.
       </>,
     ],
     [
-      "Layout",
+      "Demos",
       <>
-        The street is placed by <code className={CODE}>layoutStreet()</code>,
-        and a test lays it out at 270 widths, every 7px from 320px, to check
-        nobody stands on anybody.
+        The three Mac apps play the demos from their own sites, live rather than
+        as video. If you have asked for less motion you get a still.
       </>,
     ],
     [
@@ -40,7 +36,7 @@ export const Made = () => {
       <>
         The site is also an MCP server, with five tools that read the same data
         as this page.
-        <span className="mt-2.5 mb-4 block">
+        <span className="mt-3 block">
           <CopyCommand command={MCP_ADDRESS} />
         </span>
       </>,
@@ -63,36 +59,22 @@ export const Made = () => {
   ];
 
   return (
-    <section
-      id="made"
-      aria-labelledby="made-heading"
-      className="scroll-mt-6 pt-24"
-    >
-      <Wrap>
-        <div
-          className={cn(LIFTED, "bg-card shadow-lift px-6 pt-6 pb-2 sm:px-8")}
-        >
-          <h2
-            id="made-heading"
-            className="font-display text-2xl/tight font-bold tracking-[-0.01em]"
+    <section id="made" aria-labelledby="made-heading" className={SECTION}>
+      <Title id="made-heading">How this page is made</Title>
+      <dl>
+        {rows.map(([label, line]) => (
+          <div
+            key={label}
+            className={cn(
+              GUTTER,
+              "border-rule grid gap-x-7 gap-y-1 border-t py-5 @min-[700px]:grid-cols-[132px_minmax(0,62ch)]",
+            )}
           >
-            How this page is made.
-          </h2>
-          <dl className="mt-4">
-            {rows.map(([label, line]) => (
-              <div
-                key={label}
-                className="border-rule flex flex-wrap gap-x-8 gap-y-1 border-t-2 py-4"
-              >
-                <dt className={cn(LABEL, "basis-full pt-1 sm:basis-[130px]")}>
-                  {label}
-                </dt>
-                <dd className="text-ink-2 min-w-0 flex-[1_1_320px]">{line}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </Wrap>
+            <dt className="font-medium">{label}</dt>
+            <dd className="text-ink-2 min-w-0">{line}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 };
